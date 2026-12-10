@@ -1,0 +1,9 @@
+excluded m=0 subsets=1 affine_orbits=1 clique_nodes=1 max_nodes=1
+excluded m=1 subsets=30 affine_orbits=1 clique_nodes=1 max_nodes=1
+excluded m=2 subsets=435 affine_orbits=2 clique_nodes=2 max_nodes=1
+excluded m=3 subsets=4060 affine_orbits=4 clique_nodes=4 max_nodes=1
+excluded m=4 subsets=27405 affine_orbits=9 clique_nodes=22 max_nodes=14
+excluded m=5 subsets=142506 affine_orbits=26 clique_nodes=184 max_nodes=114
+excluded m=6 subsets=593775 affine_orbits=79 clique_nodes=621 max_nodes=100
+excluded m=7 subsets=2035800 affine_orbits=218 clique_nodes=3103 max_nodes=259
+excluded m=8 subsets=5852925 affine_orbits=568 clique_nodes=11145 max_nodes=255

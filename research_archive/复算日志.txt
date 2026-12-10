@@ -1,0 +1,20 @@
+Checking permutations of prime order 5 and involutions fixing 7 points
+full point-pair checks: excluded 14 profiles
+cases 23 by number of fixed triples {4: 8, 5: 14, 6: 1}
+all labelled fixed configurations 21420 matched. Moving defect assignments checked.
+All 23 cases excluded
+cycles 11 catalogue sizes [1, 3, 6, 14]
+cycles 12 catalogue sizes [1, 3, 9, 36, 184, 935, 3069, 4406, 2208]
+cycles 13 catalogue sizes [1, 3, 12, 63, 639, 8868, 108840]
+range 0 108840 maxPool 122 nodes 181590959 leaves 2527911 lifted 1654277
+rows 13 types 944
+rows 14 types 0
+f 1 v 13 types 944 pass_precheck 944 patterns 944 nodes 2 sign_systems 1 no witness
+f 3 v 7 types 3069 pass_precheck 43 patterns 43 nodes 2783 sign_systems 6 no witness
+f 3 v 8 types 4406 pass_precheck 2987 patterns 53766 nodes 77078 sign_systems 24 no witness
+f 3 v 9 types 2208 pass_precheck 2166 patterns 155952 nodes 18312 sign_systems 18 no witness
+f 5 v 3 types 6 pass_precheck 5 patterns 1380 nodes 9377780 sign_systems 172800 no witness
+f 5 v 4 types 14 pass_precheck 14 patterns 23310 nodes 6581435 sign_systems 1920 no witness
+full signed-orbit contradictions: 174769 before equivalence, 10 after
+one fixed point: maximum covered cycles -> number of types [(0, 34), (2, 248), (4, 357), (6, 211), (8, 92), (10, 1), (12, 1)]
+35 splitting patterns excluded. Reproduction complete.

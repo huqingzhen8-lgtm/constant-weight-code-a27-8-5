@@ -1,0 +1,8 @@
+radius=0 deletion_sets=1 enough_candidates=0 clique_nodes=0 solution=0 seconds=1.9e-05
+radius=1 deletion_sets=31 enough_candidates=0 clique_nodes=0 solution=0 seconds=1.1791e-05
+radius=2 deletion_sets=465 enough_candidates=3 clique_nodes=3 solution=0 seconds=2.0625e-05
+radius=3 deletion_sets=4495 enough_candidates=109 clique_nodes=109 solution=0 seconds=0.00023975
+radius=4 deletion_sets=31465 enough_candidates=2145 clique_nodes=2145 solution=0 seconds=0.00406054
+radius=5 deletion_sets=169911 enough_candidates=26404 clique_nodes=26406 solution=0 seconds=0.0339155
+radius=6 deletion_sets=736281 enough_candidates=230981 clique_nodes=231080 solution=0 seconds=0.256863
+radius=7 deletion_sets=2629575 enough_candidates=1421606 clique_nodes=1424443 solution=0 seconds=1.6903

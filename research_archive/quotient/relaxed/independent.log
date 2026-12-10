@@ -1,0 +1,11 @@
+v 3 class 1 count 34560 switch_components 0 checks 1 consistent None
+v 3 class 2 count 34560 switch_components 0 checks 1 consistent None
+v 3 class 3 count 34560 switch_components 0 checks 1 consistent None
+v 3 class 4 count 34560 switch_components 0 checks 1 consistent None
+v 3 class 5 count 34560 switch_components 0 checks 1 consistent None
+v 4 class 1 count 1920 switch_components 0 checks 1 consistent None
+v 7 class 1 count 6 switch_components 0 checks 1 consistent None
+v 8 class 1 count 24 switch_components 2 checks 3 consistent None
+v 9 class 1 count 18 switch_components 3 checks 4 consistent None
+v 13 class 1 count 1 switch_components 13 checks 21 consistent None
+checked 35

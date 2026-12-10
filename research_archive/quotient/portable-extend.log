@@ -1,0 +1,24 @@
+at 5000 nodes 7425350 leaves 93466 accepted 48 0
+at 10000 nodes 15440947 leaves 192198 accepted 48 0
+at 15000 nodes 24544759 leaves 296860 accepted 48 0
+at 20000 nodes 32627209 leaves 398959 accepted 48 0
+at 25000 nodes 39567849 leaves 479910 accepted 48 0
+at 30000 nodes 51154346 leaves 611324 accepted 48 0
+at 35000 nodes 57745912 leaves 689538 accepted 48 0
+at 40000 nodes 67459399 leaves 828810 accepted 48 0
+at 45000 nodes 74618728 leaves 927891 accepted 48 0
+at 50000 nodes 83269732 leaves 1047960 accepted 48 0
+at 55000 nodes 89820472 leaves 1130310 accepted 48 0
+at 60000 nodes 97405719 leaves 1251497 accepted 48 0
+at 65000 nodes 104828377 leaves 1378421 accepted 48 0
+at 70000 nodes 111142876 leaves 1449325 accepted 48 0
+at 75000 nodes 118787562 leaves 1556706 accepted 48 0
+at 80000 nodes 126789317 leaves 1668637 accepted 48 0
+at 85000 nodes 135919553 leaves 1828810 accepted 48 0
+at 90000 nodes 143175548 leaves 1925126 accepted 48 0
+at 95000 nodes 152023973 leaves 2071727 accepted 48 0
+at 100000 nodes 158366035 leaves 2170276 accepted 48 0
+at 105000 nodes 165471623 leaves 2289625 accepted 48 0
+range 0 108840 maxPool 118 nodes 169516468 leaves 2356066 lifted 74704
+rows 13 types 48
+rows 14 types 0

@@ -1,0 +1,4 @@
+excluded m=9 subsets=14307150 affine_orbits=1323 clique_nodes=56324 max_nodes=882
+excluded m=10 subsets=30045015 affine_orbits=2691 clique_nodes=452959 max_nodes=1674
+excluded m=11 subsets=54627300 affine_orbits=4806 clique_nodes=4403865 max_nodes=15076
+excluded m=12 subsets=86493225 affine_orbits=7537 clique_nodes=42744630 max_nodes=71548

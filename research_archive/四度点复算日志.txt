@@ -1,0 +1,17 @@
+total 66254
+0 126
+1 2339
+2 14742
+3 30466
+4 17282
+5 1299
+all 66254
+degree and pair checks passed: 66254
+first search: 1221 complete selections, 0 extensions
+checked 10000
+checked 20000
+checked 30000
+checked 40000
+checked 50000
+checked 60000
+checked 66254 calls 2686810 complete selections 1221 no survivor

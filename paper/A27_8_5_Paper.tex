@@ -1,0 +1,538 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{boxframe}{HTML}{CBD5E1}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{boxframe},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small Exact Determination of $A(27,8,5)=31$}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt}
+\linespread{1.15}
+
+\title{\textbf{Exact Determination of the Binary Constant-Weight Code Number $A(27,8,5)=31$}}
+\author{Qingzhen Hu}
+\date{December 10, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $A(n,d,w)$ denote the maximum cardinality of a binary code of length $n$, constant Hamming weight $w$, and minimum Hamming distance at least $d$. Equivalently, $A(n,8,5)$ is the packing number $D(n,5,2)$---the maximum number of $5$-element blocks on $n$ points such that every pair of points is contained in at most one block. Aw, Chee, and Ling (2003) proved $A(27,8,5)\ge 31$, whereas the elementary Johnson--Sch\"onheim bound gives $A(27,8,5)\le 32$, leaving $n=27$ as the sole unresolved entry for $n\le 28$ (and the smallest open length overall) in Brouwer's tables for $A(n,8,5)$.
+
+We prove that no $2$-$(27,5,1)$ packing of size $32$ exists, establishing
+\[
+A(27,8,5)=D(27,5,2)=31.
+\]
+The proof combines elementary degree-deficit counting with a general projection--completion framework from a point of degree $4$ or $5$ onto its $10$ or $6$ non-neighbours, requiring no symmetry assumptions. The degree-$4$ branch reduces to $66{,}254$ canonical $10$-point residual layouts, all excluded by two independent generators and two independent exact-cover solvers ($1{,}221$ terminal selections, $0$ valid $4+4+4+4$ partitions). The degree-$5$ branch reduces to $216$ six-point residual classes (independently verified against all $16{,}085$ labelled layouts), which are exhausted across $1{,}545{,}363{,}867$ search nodes with partial-partition pruning and sound dynamic symmetry breaking, yielding $0$ completions.
+
+As an immediate consequence of the Johnson shortening bound, we tighten Brouwer's upper bound for $A(28,8,6)$ from $149$ to $144$, and consequently $A(29,8,7)$ from $617$ to $596$. We also establish independent structural obstructions for any hypothetical $32$-block packing: its automorphism group must be trivial, it can share at most $21$ blocks with the Aw--Chee--Ling code or $17$ lines with the affine plane $\mathrm{AG}(2,5)$, and any $32$ quintuples retaining at least $19$ lines of $\mathrm{AG}(2,5)$ on $25$ of the $27$ points cover at most $318$ distinct pairs (with $318$ achieved by a $21$-line configuration). All computational certificates use exact integer arithmetic and are packaged for reproducible replay.
+\end{abstract}
+
+\noindent\textbf{2020 Mathematics Subject Classification.} Primary 05B40, 94B65; Secondary 05B05, 05-08.
+
+\noindent\textbf{Keywords.} Binary constant-weight codes, packing designs, Johnson bound, Schönheim bound, computer-assisted proof, symmetry breaking.
+
+\section{Introduction and Main Results}
+
+Let $V$ be a $v$-element set of points. A $2$-$(v,k,1)$ \textbf{packing} is a family $\mathcal{B}$ of $k$-element subsets of $V$ (called \textbf{blocks}) such that any two distinct blocks intersect in at most one point, or equivalently, every unordered pair of points in $V$ is contained in at most one block. Identifying each block $B\in\mathcal{B}$ with its binary incidence vector $\mathbf{1}_B\in\{0,1\}^v$ of weight $k$, the Hamming distance between distinct blocks satisfies
+\[
+d_H(\mathbf{1}_B,\mathbf{1}_{B'})=2k-2|B\cap B'|.
+\]
+Consequently, the maximum size of a $2$-$(n,5,1)$ packing---denoted $D(n,5,2)$ in design theory~\cite{SWY2007}---is equal to $A(n,8,5)$, the maximum cardinality of a binary constant-weight code of length $n$, minimum Hamming distance $8$, and constant weight $5$.
+
+In their landmark 1990 table, Brouwer, Shearer, Sloane, and Smith~\cite{BSSS1990} recorded $A(27,8,5)\ge 30$ against the Johnson--Sch\"onheim upper bound
+\[
+A(n,8,5)\le\left\lfloor\frac{n}{5}\left\lfloor\frac{n-1}{4}\right\rfloor\right\rfloor,
+\]
+which evaluates to $\lfloor\frac{27}{5}\lfloor\frac{26}{4}\rfloor\rfloor=\lfloor\frac{162}{5}\rfloor=32$ for $n=27$. In 2003, Aw, Chee, and Ling~\cite{ACL2003} constructed a $31$-codeword $(27,8,5)$ code, raising the lower bound to $31$. In Brouwer's continuously maintained online tables~\cite{BrouwerWeb}, $A(n,8,5)$ is known exactly for every $n\le 26$ and for $n=28$ (where $A(28,8,5)=33$), leaving $A(27,8,5)\in\{31,32\}$ as the unique unresolved entry in the $n\le 28, d=8, w=5$ range and the smallest open length for packing pairs by quintuples~\cite{SWY2007}.
+
+Our main theorem settles this parameter completely.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+Let $V$ be a $27$-element set and let $\mathcal{B}$ be a family of $5$-element subsets of $V$ such that $|B\cap B'|\le 1$ for all distinct $B,B'\in\mathcal{B}$. Then $|\mathcal{B}|\le 31$, and equality is attained. Equivalently,
+\[
+A(27,8,5)=D(27,5,2)=31.
+\]
+\end{theorem}
+
+By the classical Johnson single-coordinate shortening inequality $A(n,d,w)\le\lfloor\frac{n}{w}A(n-1,d,w-1)\rfloor$~\cite{AVZ2000,BSSS1990}, resolving $A(27,8,5)=31$ yields immediate new upper bounds in Brouwer's table.
+
+\begin{corollary}[Improved Upper Bounds]\label{cor:johnson}
+We have
+\[
+A(28,8,6)\le 144 \qquad\text{and}\qquad A(29,8,7)\le 596.
+\]
+\end{corollary}
+
+\begin{proof}
+In any binary $(28,8,6)$ code $\mathcal{C}$ of size $M$, the $M$ codewords contain $6M$ ones in total, so some coordinate position contains at least $\lceil 6M/28\rceil$ ones. Deleting that coordinate and retaining only the codewords having a $1$ in that position yields a $(27,8,5)$ code of size at least $\lceil 6M/28\rceil$. By Theorem~\ref{thm:main}, $\lceil 6M/28\rceil\le A(27,8,5)=31$, whence $6M/28\le 31$ and $M\le\lfloor 28\cdot 31/6\rfloor=\lfloor 434/3\rfloor=144$. Applying the same inequality to $A(29,8,7)$ gives $A(29,8,7)\le\lfloor\frac{29}{7}A(28,8,6)\rfloor\le\lfloor\frac{29\cdot 144}{7}\rfloor=596$.
+\end{proof}
+
+\begin{remark}
+In Brouwer's online table~\cite{BrouwerWeb} (checked December 10, 2026), $A(28,8,6)$ is listed as $132\text{--}149$, so Corollary~\ref{cor:johnson} tightens the upper bound by $5$ codewords to $132\text{--}144$. Likewise, the induced Johnson bound on $A(29,8,7)$ drops from $\lfloor 29\cdot 149/7\rfloor=617$ to $596$.
+\end{remark}
+
+\paragraph{Overview of the Proof.}
+To prove Theorem~\ref{thm:main}, we assume for contradiction that a $2$-$(27,5,1)$ packing $\mathcal{B}$ of size $32$ exists. Because each point has degree at most $6$ and $5|\mathcal{B}|=160=27\cdot 6-2$, the degree sequence of $\mathcal{B}$ must be either $(6^{26},4^1)$ (Branch~A) or $(6^{25},5^2)$ (Branch~B). Selecting a low-degree point $x$ of degree $r\in\{4,5\}$, its non-neighbours form a small residual set $H$ of size $26-4r\in\{10,6\}$. Removing the $r$ blocks through $x$ projects the remaining $32-r$ blocks onto a multiset of intersections with $H$. Lemma~\ref{lem:completion} characterizes valid $32$-block completions purely in terms of assigning row-index sets $\{P_s:s\in S\}$ to the $4r$ neighbours of $x$ and partitioning those sets into $r$ disjoint quadruples.
+
+Section~\ref{sec:prelim} verifies the $31$-block lower bound and proves the degree classification and projection--completion equivalence. Section~\ref{sec:branchA} completely classifies the $66{,}254$ ten-point layouts of Branch~A via two independent generators and excludes all of them via two independent solvers. Section~\ref{sec:branchB} classifies the $216$ six-point layout orbits of Branch~B (verified against all $16{,}085$ labelled layouts) and exhausts them over $1{,}545{,}363{,}867$ search nodes using a partial-partition pruning bound. Section~\ref{sec:soundness} proves the mathematical soundness of row--column canonicalization, demand-driven branching, and dynamic lexicographical symmetry breaking. Section~\ref{sec:structure} establishes independent structural obstructions for hypothetical $32$-block packings: triviality of the automorphism group (Theorem~\ref{thm:aut}), sharp pair-coverage bound $318$ near $\mathrm{AG}(2,5)$ (Theorem~\ref{thm:affine}), and block-overlap exclusions (Proposition~\ref{prop:overlap}). Section~\ref{sec:repro} documents reproducibility and the verification trust boundary.
+
+\section{Preliminaries: Lower Bound, Degree Deficit, and Projection Equivalence}\label{sec:prelim}
+
+\subsection{The Lower Bound $A(27,8,5)\ge 31$}
+
+Aw, Chee, and Ling~\cite{ACL2003} exhibited a $(27,8,5)$ code of cardinality $31$. Its $31$ blocks (listed in full in the Appendix, Table~\ref{tab:acl31}) each contain $\binom{5}{2}=10$ unordered pairs; direct inspection confirms that the $310$ resulting pairs are pairwise distinct (verified in $<0.1\,\mathrm{s}$ by \texttt{check.py --lower}). Thus $A(27,8,5)\ge 31$.
+
+\subsection{Degree Classification for $|\mathcal{B}|=32$}
+
+For $p\in V$, let $d(p)=|\{B\in\mathcal{B}:p\in B\}|$ be the \textbf{degree} of $p$. Points sharing a block with $p$ are called \textbf{neighbours} of $p$.
+
+\begin{lemma}[Degree Classification]\label{lem:degree}
+Suppose $\mathcal{B}$ is a $2$-$(27,5,1)$ packing with $|\mathcal{B}|=32$. Then $d(p)\le 6$ for all $p\in V$, and the multiset of point degrees is one of:
+\begin{enumerate}[label=(\Alph*)]
+\item one point of degree $4$ and twenty-six points of degree $6$ (Branch~A); or
+\item two points of degree $5$ and twenty-five points of degree $6$ (Branch~B).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each block through $p$ contains $4$ other points, and no neighbour can appear twice with $p$, so $4d(p)\le 26$, forcing $d(p)\le 6$. Summing over $V$ gives
+\[
+\sum_{p\in V}(6-d(p))=27\cdot 6-5|\mathcal{B}|=162-160=2.
+\]
+Since $6-d(p)\ge 0$ for all $p$, the non-negative deficits sum to $2$, leaving only $2=2$ (Branch~A) and $2=1+1$ (Branch~B).
+\end{proof}
+
+\subsection{Projection and Completion Equivalence}
+
+Fix a point $x\in V$ with $d(x)=r\in\{4,5\}$. Deleting $x$ from the $r$ blocks containing it produces $r$ pairwise disjoint quadruples $G_1,\dots,G_r$. Define
+\[
+S=G_1\cup\cdots\cup G_r,\qquad H=V\setminus(S\cup\{x\}).
+\]
+Then $S$ is the set of all neighbours of $x$, $H$ is the set of non-neighbours of $x$, $|S|=4r$, and $|H|=26-4r$. Removing the $r$ blocks through $x$ leaves $m=32-r$ remaining blocks, which we call \textbf{rows}. For $1\le i\le m$, let $R_i=B_i\cap H$ be the $H$-projection of row $i$, and put $h_i=|R_i|$. Because each row intersects each $G_j$ in at most one point, $5-r\le h_i\le 5$. A \textbf{layout} is the multiset of projections $\{R_1,\dots,R_m\}$; rows with identical projections (including singletons or empty intersections) retain distinct row indices $i\in\{1,\dots,m\}$.
+
+\begin{lemma}[Projection--Completion Equivalence]\label{lem:completion}
+Let $(R_1,\dots,R_m)$ be a tuple of $m=32-r$ subsets of $H$ ($|H|=26-4r$) such that each $z\in H$ belongs to exactly $d(z)$ rows and every pair $\{z,z'\}\subseteq H$ lies in at most one $R_i$. For each $s\in S$, let $P_s\subseteq\{1,\dots,m\}$ be the set of row indices assigned to $s$. Then $(R_1,\dots,R_m)$ extends to a $2$-$(27,5,1)$ packing of size $32$ with $S$ as the neighbours of $x$ if and only if there exists a family $\{P_s:s\in S\}$ such that:
+\begin{enumerate}[label=\arabic*.]
+\item $|P_s|=d(s)-1$ for every $s\in S$, and the projections $\{R_i:i\in P_s\}$ are pairwise disjoint;
+\item each row $i\in\{1,\dots,m\}$ lies in $P_s$ for exactly $5-h_i$ elements $s\in S$, and $|P_s\cap P_t|\le 1$ for all distinct $s,t\in S$;
+\item the $4r$ sets $\{P_s:s\in S\}$ can be partitioned into $r$ classes of size $4$ such that sets within each class are pairwise disjoint.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(\emph{Necessity.}) In a valid $32$-block packing, a point $s\in S$ appears once with $x$ and therefore $d(s)-1$ times among the $m$ remaining rows; the $R_i$ for $i\in P_s$ must be pairwise disjoint lest an $H$--$S$ pair be repeated, proving~(1). Each row $i$ already has $h_i$ points in $H$ and thus needs $5-h_i$ points from $S$, while no two $s,t\in S$ can share two rows, proving~(2). Finally, the $4$ points in each initial quadruple $G_j$ already co-occur in $G_j\cup\{x\}$ and hence cannot share any of the $m$ remaining rows, yielding the $r$-class partition~(3).
+
+(\emph{Sufficiency.}) Adjoin each $s\in S$ to the rows $R_i$ for $i\in P_s$, and for each of the $r$ classes in~(3) form a block consisting of its $4$ points together with $x$. By hypothesis and~(1)--(3), every pair within $H$, within $S$, between $H$ and $S$, and incident to $x$ occurs in at most one block, every block has size $5$, and the total number of blocks is $m+r=32$.
+\end{proof}
+
+\begin{lemma}[Counting Constraints]\label{lem:counts}
+Under Condition~(1) of Lemma~\ref{lem:completion}, $t_s=\sum_{i\in P_s}h_i$ equals the number of distinct points of $H$ met by $s$. If $d(s)=6$, then $s$ meets $20$ distinct neighbours across its $5$ rows, of which at most $4r-4$ can belong to the other $r-1$ initial quadruples; hence
+\[
+t_s\ge 20-(4r-4)=24-4r.
+\]
+Thus $t_s\ge 8$ in Branch~A ($r=4$) and $t_s\ge 4$ in Branch~B ($r=5$), while a second degree-$5$ point lying in $S$ chooses $4$ rows and permits $t_s\ge 0$. Moreover, for each $z\in H$, the exact number of points $s\in S$ that never share a block with $z$ is
+\[
+L_z=4r-\sum_{i:\,z\in R_i}(5-h_i).
+\]
+\end{lemma}
+
+\begin{proof}
+The bound on $t_s$ follows immediately from the neighbour count. For $z\in H$, each row $i$ containing $z$ contributes $5-h_i$ points of $S$, all distinct because no $H$--$S$ pair repeats. Subtracting from $|S|=4r$ leaves $L_z$. In search, choosing $P_s$ consumes the row demands $i\in P_s$ as well as one unit of $L_z$ for each $z\in H\setminus\bigcup_{i\in P_s}R_i$.
+\end{proof}
+
+\section{Exclusion of the Degree-Four Case (Branch A)}\label{sec:branchA}
+
+In Branch~A, $d(x)=4$, $|S|=16$, $|H|=10$, and $m=28$. Every point $z\in H$ has degree $6$, so $z$ meets $24$ neighbours and misses exactly $2$ other points of $V$. Since $x$ is one of those two non-neighbours, each $z\in H$ misses at most one point inside $H$. Hence the uncovered pairs inside $H$ form a \textbf{matching} of size $k$ ($0\le k\le 5$).
+
+\subsection{Classification of Ten-Point Layouts}
+
+Let $n_j$ denote the number of rows with $|R_i|=j$. Since $5-r=1$, every row satisfies $1\le h_i\le 5$. Double counting incidences, covered pairs, and rows gives
+\[
+\sum_{i=1}^{28}h_i=60,\qquad \sum_{i=1}^{28}\binom{h_i}{2}=45-k,\qquad \sum_{i=1}^{28}1=28.
+\]
+Taking the linear combination $\sum\binom{h_i}{2}-\sum h_i+\sum 1$ yields
+\begin{equation}\label{eq:branchA}
+n_3+3n_4+6n_5=\sum_{i=1}^{28}\frac{(h_i-1)(h_i-2)}{2}=(45-k)-60+28=13-k.
+\end{equation}
+Call a projection of size at least $3$ a \textbf{large intersection}. Once the large intersections and the $k$-edge missing matching are fixed, the remaining $2$-element and $1$-element rows are uniquely forced:
+\begin{enumerate}[label=(\alph*)]
+\item every pair in $H$ neither covered by a large intersection nor belonging to the missing matching must appear as a $2$-element row;
+\item singleton rows pad every point's total multiplicity to $6$ (discarding if any point already exceeds $6$).
+\end{enumerate}
+Let $e_z\in\{0,1\}$ indicate whether $z\in H$ is an endpoint of the missing matching, and set
+\[
+g_z=\sum_{i:\,z\in R_i,\,h_i\ge 3}(h_i-2).
+\]
+Placing $h_i-1$ neighbours of $z$ in a single large intersection reduces $z$'s appearances by $h_i-2$ compared with separate pairs, so after step~(a) the point $z$ appears $9-e_z-g_z$ times. Feasibility therefore requires $e_z+g_z\ge 3$ for every $z\in H$.
+
+\subsection{Dual Enumerations and Dual Solvers}
+
+We verify Branch~A with two completely independent layout generators and two independent completion solvers:
+\begin{itemize}
+\item \textbf{Generator 1 (\texttt{ten.cpp}):} Enumerates all pairwise at-most-$1$-intersecting collections of large intersections satisfying~\eqref{eq:branchA}, then inserts a compatible $k$-edge matching among uncovered pairs and fills in pairs and singletons.
+\item \textbf{Generator 2 (\texttt{matching\_first.cpp}):} Fixes a canonical $k$-edge matching first and adds large intersections in non-increasing size order. Adding a block of size $h\ge 3$ increases $\sum_{z\in H}g_z$ by $h(h-2)$ while consuming cost $c(h)=\binom{h-1}{2}$ in~\eqref{eq:branchA}. Because $h(h-2)\le 3c(h)$ for all $h\in\{3,4,5\}$ ($3\le 3\cdot 1$, $8\le 3\cdot 3$, $15\le 3\cdot 6$), any partial state whose remaining deficit $\sum_{z\in H}\max(0,3-e_z-g_z)$ exceeds $3(13-k-\sum c(h_i))$ cannot reach $e_z+g_z\ge 3$ and is safely pruned.
+\end{itemize}
+Both generators apply canonical relabelling (Section~\ref{sec:soundness}) and yield identical layout counts across all $k\in\{0,\dots,5\}$, totaling $66{,}254$ representatives (Table~\ref{tab:branchA}).
+
+\begin{table}[htbp]
+\centering
+\caption{Branch A ($d(x)=4$): layout counts and completion results by missing matching size $k$}
+\label{tab:branchA}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Missing pairs $k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & Total \\
+\midrule
+Canonical $10$-point layouts & $126$ & $2{,}339$ & $14{,}742$ & $30{,}466$ & $17{,}282$ & $1{,}299$ & $66{,}254$ \\
+Terminal $16$-set selections & $205$ & $1{,}014$ & $0$ & $2$ & $0$ & $0$ & $1{,}221$ \\
+Valid $4+4+4+4$ partitions & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For each layout, we generate all $5$-row sets $P$ with pairwise disjoint $R_i$ satisfying $t_s\ge 8$ (Lemma~\ref{lem:counts}), with $L_z=1-e_z$.
+\begin{itemize}
+\item \textbf{Solver 1 (\texttt{complete4.cpp}):} Filters conflicts via multi-word bitsets and searches for $16$ compatible sets, then checks for a $4+4+4+4$ partition.
+\item \textbf{Solver 2 (\texttt{recheck.cpp}):} Independently reads \texttt{matching\_first.cpp} output, scans candidate vectors using a ratio pivot heuristic ($\min\mathrm{sizes}_i/\mathrm{left}_i$), and tests $4$-colourability sequentially.
+\end{itemize}
+Both independent solvers process all $66{,}254$ layouts, encounter the exact same $1{,}221$ terminal $16$-set selections ($2{,}686{,}810$ recursive calls in \texttt{recheck.cpp}), and find $0$ valid partitions.
+
+\begin{proposition}\label{prop:branchA}
+No $2$-$(27,5,1)$ packing of size $32$ contains a point of degree $4$.
+\end{proposition}
+
+\section{Exclusion of the Degree-Five Case (Branch B)}\label{sec:branchB}
+
+Let the two degree-$5$ points be $x$ and $y$, and project from $x$. Here $|S|=20$, $|H|=6$, and $m=27$. Since $5-r=0$, empty intersections ($h_i=0$) are permitted.
+
+\subsection{Classification of Six-Point Layouts and Labelled Verification}
+
+If $x$ and $y$ lie in a common block, then $y\in S$ (\textbf{adjacent case}) and all $6$ points of $H$ have degree $6$. Otherwise $y\in H$ (\textbf{non-adjacent case}) and the remaining $5$ points of $H$ have degree $6$. Each degree-$6$ point in $H$ misses $x$ and hence at most one point inside $H$. Thus the graph of uncovered pairs on $H$ is:
+\begin{itemize}
+\item a matching on $K_6$ when $y\in S$ (adjacent);
+\item a star centred at $y$ together with a vertex-disjoint matching on the remaining vertices when $y\in H$ (non-adjacent), either component possibly empty.
+\end{itemize}
+Fixing the missing graph, we enumerate intersections of sizes $3$--$5$, fill in uncovered edges and singletons as in Section~\ref{sec:branchA}, discard configurations exceeding $27$ rows, and pad with empty rows to $27$. Modulo vertex permutations preserving point degrees in $H$ ($S_5$ fixing $y=0$ when $y\in H$, and $S_6$ when $y\in S$), \texttt{six.py} produces $216$ orbit representatives (Table~\ref{tab:branchB_class}).
+
+\begin{table}[htbp]
+\centering
+\caption{Branch B ($d(x)=d(y)=5$): six-point layout orbit counts by missing edges $k$}
+\label{tab:branchB_class}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Case & $k=0$ & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$ & Total \\
+\midrule
+Non-adjacent ($y\in H$) & $17$ & $47$ & $60$ & $38$ & $12$ & $3$ & $177$ \\
+Adjacent ($y\in S$) & $9$ & $13$ & $12$ & $5$ & $0$ & $0$ & $39$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To ensure completeness without relying on canonicalization logic, \texttt{cover\_check.py} performs an independent labelled enumeration of all $2^{15}$ edge subsets of $K_6$, filters by the degree-deficit constraint, and recursively partitions the remaining edges into cliques of sizes $2$--$5$ covering the lexicographically smallest remaining edge at each step, followed by singleton and empty-row completion. Expanding the $177$ and $39$ orbit representatives under $S_5$ and $S_6$ yields pairwise disjoint orbits covering all $9{,}403$ non-adjacent and $6{,}682$ adjacent labelled layouts respectively ($16{,}085$ in total), with exact one-to-one agreement.
+
+\subsection{Partial-Partition Pruning}
+
+In Branch~B, every regular point $s\in S$ selects $5$ rows with $t_s\ge 4$ (Lemma~\ref{lem:counts}), while if $y\in S$ one special point selects $4$ rows ($t_s\ge 0$). Before all $20$ sets are chosen, a partial selection can already become non-partitionable into five disjoint quadruples.
+
+\begin{lemma}[Partial-Partition Bound]\label{lem:partial}
+Suppose a partial selection includes $P_s$ of size $p_s=|P_s|\in\{4,5\}$ with $t_s=\sum_{i\in P_s}h_i$. Define
+\begin{equation}\label{eq:Es}
+E_s=16-4p_s+t_s.
+\end{equation}
+In any valid completion extending this partial selection, at most $E_s$ points $u\in S$ can simultaneously belong to a different quadruple class from $s$ and satisfy $P_u\cap P_s=\varnothing$. Consequently, if $D_s$ already-selected sets other than $P_s$ are disjoint from $P_s$, then $P_s$ must have at least
+\[
+m_s=\max(0,D_s-E_s)
+\]
+class-mates among the already-selected sets. In particular, $m_s\le 3$, and when $E_s=0$ all already-selected sets disjoint from $P_s$ must be pairwise disjoint.
+\end{lemma}
+
+\begin{proof}
+In a valid completion, $s$ meets $\sum_{i\in P_s}(4-h_i)=4p_s-t_s$ distinct points of $S$ inside the rows $P_s$. Of the $19$ points in $S\setminus\{s\}$, exactly $3$ lie in the same initial quadruple as $s$ (hence also disjoint from $P_s$). Subtracting both groups leaves $19-(4p_s-t_s)-3=16-4p_s+t_s=E_s$ points of $S$ outside $s$'s class that do not meet $s$ in its rows. The lower bound $m_s$ and the $E_s=0$ consequence follow immediately.
+\end{proof}
+
+Note that $E_s=t_s-4\ge 0$ for regular $5$-row points ($p_s=5$) and $E_s=t_s\ge 0$ for the $4$-row point ($p_s=4$). In \texttt{complete5.cpp}, \texttt{feasible} enforces $m_s\le 3$ and the $E_s=0$ disjointness check, and \texttt{boundedPartition} recursively tests whether the already-selected sets can be partitioned into at most $5$ disjoint classes of size at most $4$ giving each set at least $m_s$ mates. Any complete solution restricts to such a partial partition, so this pruning is sound.
+
+\subsection{Full Computation Across All 216 Classes}
+
+The solver \texttt{complete5.cpp} evaluates each of the $216$ layouts independently from scratch with no time, memory, or node cutoffs. Table~\ref{tab:branchB_nodes} summarizes the exact counts of main \texttt{dfs} calls (including the root, excluding internal \texttt{boundedPartition} calls) grouped by $k$.
+
+\begin{table}[htbp]
+\centering
+\caption{Branch B: total main search nodes across all 216 six-point layouts}
+\label{tab:branchB_nodes}
+\begin{tabular}{rrr}
+\toprule
+$k$ & Non-adjacent search nodes & Adjacent search nodes \\
+\midrule
+$0$ & $687{,}590{,}818$ & $320{,}690{,}476$ \\
+$1$ & $350{,}147{,}676$ & $106{,}228{,}775$ \\
+$2$ & $72{,}144{,}513$ & $4{,}098{,}406$ \\
+$3$ & $4{,}273{,}218$ & $93{,}705$ \\
+$4$ & $92{,}997$ & --- \\
+$5$ & $3{,}283$ & --- \\
+\midrule
+\textbf{Total} & \textbf{1,114,252,505} & \textbf{431,111,362} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Across all \textbf{1,545,363,867} main search nodes, $0$ completions survive (and partial-partition pruning rejects every conflicting branch before depth $20$, so terminal \texttt{colour} is reached $0$ times).
+
+\begin{proposition}\label{prop:branchB}
+No $2$-$(27,5,1)$ packing of size $32$ contains a point of degree $5$.
+\end{proposition}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Combine the $31$-block construction of Section~2.1 with Lemma~\ref{lem:degree} and Propositions~\ref{prop:branchA} and~\ref{prop:branchB}.
+\end{proof}
+
+\section{Soundness of Canonicalization and Dynamic Symmetry Breaking}\label{sec:soundness}
+
+\subsection{Canonical Relabelling (\texttt{canonical.hpp})}
+
+\begin{proposition}\label{prop:canon}
+The canonicalization routine \texttt{canonical(t, k, rows)} in \texttt{canonical.hpp} produces an isomorphic representative of its input, and layer-by-layer extension preserves every valid layout up to isomorphism.
+\end{proposition}
+
+\begin{proof}
+At each step, \texttt{RowOrder::search} selects an unplaced row maximizing an isomorphism-invariant signature (depending only on column degrees and pairwise intersection sizes $=2$) and splits column equivalence classes into ones and zeros along that row. Whenever multiple rows tie, all tied branches are explored recursively, and complete reordered row sequences are compared lexicographically. Since every output key arises from an explicit row--column permutation of the input, equal keys guarantee isomorphism. Adding one large intersection at a time over all compatible masks guarantees that every extension of a layout projects onto an extension of its canonical representative.
+\end{proof}
+
+\subsection{Demand-Driven Branching and Dynamic Symmetry Breaking}
+
+Each row $i$ carries demand $5-h_i$, each $z\in H$ carries miss-demand $L_z$, and when $y\in S$ in Branch~B an extra position of demand $1$ tracks the unique $4$-row set. At each recursion depth, the solver picks an unsatisfied position as pivot and loops over active candidates hitting that pivot in a fixed linear order. Selecting candidate $P$ commits the branch to the assumption that $P$ is the earliest candidate of the remaining solution hitting the pivot, so earlier candidates hitting that pivot are discarded for sibling branches. Candidates sharing $\ge 2$ rows with $P$ or exceeding a saturated demand are filtered out; if any position has remaining demand exceeding its active hitting candidates, the branch backtracks.
+
+\begin{lstlisting}[language=]
+Search(selected, remaining_need, candidates):
+    if len(selected) == 4r:
+        verify all remaining_need == 0 and run final group partition
+    if any position has remaining_need > count of active candidates hitting it:
+        return false
+    choose pivot with remaining_need > 0
+    for each candidate P hitting pivot in fixed order:
+        remove P from candidates (also excluded for subsequent siblings)
+        if P is non-canonical under Symmetry Rules 1-2: continue
+        select P, decrement remaining_need
+        if partial-grouping check feasible() passes:
+            filter conflicting candidates (|P & Q| >= 2) and saturated demands
+            if Search(selected + [P], need, filtered): return true
+        restore remaining_need and selected
+    return false
+\end{lstlisting}
+
+In \texttt{complete5.cpp}, two dynamic symmetry-breaking rules prune equivalent paths:
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{Identical-row exchange (\texttt{earlier}):} Two rows with equal $H$-projection and identical incidence history across previously selected sets, neither yet used as a pivot, are interchangeable; a candidate containing the later row while omitting the immediately preceding interchangeable row is skipped.
+\item \textbf{Prefix $H$-automorphisms (\texttt{stabilizer} + \texttt{representative}):} At depths $<5$, provided no miss-demand $L_z$ has been chosen as a pivot, any permutation of $H$ preserving the layout multiset (and fixing $y=0$ when $y\in H$) induces row permutations preserving every previously selected set and fixing all processed row pivots (including the current pivot). If any induced map sends $P$ to a lexicographically smaller row mask (comparing lowest differing bit), $P$ is skipped.
+\end{enumerate}
+
+\begin{proposition}[Soundness of Dynamic Symmetry Breaking]\label{prop:sym}
+If a six-point layout admits a valid completion, the pruned search in \texttt{complete5.cpp} finds a completion.
+\end{proposition}
+
+\begin{proof}
+Suppose a completion exists. Without symmetry pruning, every completion traces a valid search path in which each step picks its earliest active solution candidate hitting the current pivot. Among all such unpruned solution paths, choose one $\Pi=(P_0,P_1,\dots,P_{19})$ whose sequence of selected row masks is lexicographically minimal (with masks ordered by lowest differing bit).
+
+Assume for contradiction that at some depth $d$, candidate $P_d$ is rejected by Rule~1 or Rule~2. Then there exists an admissible row permutation $\sigma$ fixing $P_0,\dots,P_{d-1}$ as sets and fixing all row pivots used at steps $0,\dots,d$ (and with no miss-demand pivot used through step $d$ if Rule~2 applies) such that $\sigma(P_d)$ precedes $P_d$. Applying $\sigma$ to the full solution produces another valid completion $\mathcal{S}'$, which generates an unpruned path $\Pi'$:
+\begin{itemize}
+\item if at some step $t<d$, $\mathcal{S}'$ contains a candidate hitting the step-$t$ pivot strictly earlier than $P_t$, then $\Pi'$ is already strictly smaller than $\Pi$ at step $t$;
+\item otherwise the first $d$ steps coincide with $\Pi$, so step $d$ selects the same pivot (which is fixed by $\sigma$, since either it is a row pivot or Rule~1 alone was violated, in which case Rule~1 only swaps unpivoted rows); then $\sigma(P_d)\in\mathcal{S}'$ hits the step-$d$ pivot and precedes $P_d$, so $\Pi'$ is strictly smaller than $\Pi$ at step $d$.
+\end{itemize}
+Both cases contradict the minimality of $\Pi$. Thus $\Pi$ survives every pruning check.
+\end{proof}
+
+\section{Additional Structural Obstructions for Near-Optimal Packings}\label{sec:structure}
+
+Prior to completing the general degree-$5$ exclusion, several structural obstructions for hypothetical $32$-block packings and near-optimal $32$-block configurations were established independently and remain of independent interest. Full code and logs are archived in the accompanying repository.
+
+\subsection{Triviality of the Automorphism Group}
+
+\begin{theorem}\label{thm:aut}
+Any hypothetical $2$-$(27,5,1)$ packing $\mathcal{B}$ of size $32$ has trivial automorphism group $\mathrm{Aut}(\mathcal{B})=\{1\}$.
+\end{theorem}
+
+\begin{proof}[Proof Summary]
+By Cauchy's theorem, it suffices to exclude automorphisms of every prime order $p$. Let $f$ denote the number of fixed points.
+\begin{itemize}
+\item \textbf{Primes $p\ge 7$:} By Lemma~\ref{lem:degree}, the exceptional-degree points ($\le 2$) are fixed pointwise. Any block through a fixed point is fixed as a set (since $p\ge 7>5$) and hence fixed pointwise. Since every point has $\ge 16$ neighbours, each connected component of the collinearity graph has size $\ge 17$, forcing all $27$ points to be fixed.
+\item \textbf{Order $p=3$:} Here $3\mid f$ and $f>0$ (from fixed exceptional points). A non-fixed block containing a fixed point $x$ spans $12$ moved points across its $3$-orbit, so it cannot contain a second fixed point; each fixed point lies in at most one such block orbit. Fixed blocks contain either $5$ or $2$ fixed points (say $A$ and $M$ of each type, with $M\le (27-f)/3$ and $5A+2M\ge 3f-2$). Elementary packing bounds force: for $f=3$, $2$ fixed blocks induce modular degrees $(2,1,1)\pmod 3$, incompatible with $(6,6,4)$ and $(6,5,5)$; for $f=6,9,12,15$, $A\le 1,2,4,6$ yields $5A+2M\le 15,22,30,38<16,25,34,43$; for $f\ge 18$, fewer than $12$ moved points exist, so every moved point shares a block with at most $2$ fixed points, contradicting degree $6$.
+\item \textbf{Order $p=5$:} Here $f\in\{2,7,12,17,22\}$. A non-fixed block orbit through a fixed point uses $20$ moved points, ruling out $f\ge 12$ (a degree-$6$ fixed point would require $24$ other fixed points) and $f=7$ (at most one all-fixed block leaves $7$ fixed points needing $7\times 5=35>32$ blocks). For $f=2$, the two fixed points have degree $5$, yielding $2$ fixed pentagons and $4$ moved $5$-orbits; enumerating column-incidence patterns modulo orbit permutations yields $14$ parameter tables, all excluded by two independent cycle-difference and $27$-point pair checks.
+\item \textbf{Order $p=2$ (involutions):} With $t=(27-f)/2$ transpositions, counting blocks and fixed-point degrees gives $2a+b-v=3f-16-\delta/2$, where $a,b,c$ count fixed blocks with $5,3,1$ fixed points, $u,v$ count moved block orbits with $1,0$ fixed points, and $\delta\in\{0,2\}$ is the fixed-point degree deficit. A moved point meets at most $3+5=8$ fixed points, excluding $f\ge 11$. For $f=9$, at least $8$ transpositions contain only degree-$6$ points, forcing $b\ge 8$, while $2a+b\ge 10$ gives $a\ge 1$, leaving only $\binom{4}{2}=6$ exterior pairs for the $b$ fixed triples, a contradiction. For $f=7$, $a=0$ and $4\le b\le 7$, yielding $23$ fixed-block layouts (verified against $21{,}420$ labelled layouts), all excluded by independent C++ and Python orbit lifts. Finally, for $f\in\{1,3,5\}$ ($t\in\{13,12,11\}$), quotient-row enumeration yields $1,48,174{,}720$ records reducing under row--column canonicalization to $1,3,6$ sign matrices respectively (also verified with \texttt{nauty} and a reverse-order search yielding $648$ records for $f=5$). For every surviving sign matrix, selecting $9$ pairwise-overlapping row equations of the form $z_{ri}+z_{rj}+z_{si}+z_{sj}\equiv 1\pmod 2$ whose variable incidences are all even produces the contradiction $0\equiv 1\pmod 2$, certified by \texttt{odd-xor.txt} and verified independently by \texttt{verify.py}.
+\end{itemize}
+\end{proof}
+
+\subsection{Sharp Pair-Coverage Bound near $\mathrm{AG}(2,5)$ and Overlap Exclusions}
+
+Consider the $25$ points of the affine plane $\mathrm{AG}(2,5)$ together with two extra points $\{26,27\}$. Any $32$ quintuples contribute $320$ pair incidences; define the \textbf{repetition count} as $320$ minus the number of distinct pairs covered.
+
+\begin{theorem}[Sharpness near $\mathrm{AG}(2,5)$]\label{thm:affine}
+Any family of $32$ quintuples on $27$ points that retains at least $19$ lines of $\mathrm{AG}(2,5)$ covers at most $318$ distinct pairs (at least $2$ repetitions), and $318$ is achieved by an explicit $32$-block configuration retaining $21$ affine lines.
+\end{theorem}
+
+\begin{proof}[Proof Summary]
+For the lower bound ($318$ pairs), embed $(x,y)\in\mathbb{F}_5^2$ at $1+x+5y\in\{1,\dots,25\}$ together with $\{26,27\}$; deleting one block from a $32$-block configuration retaining $21$ affine lines gives a valid $31$-block packing, and adding $\{3,5,6,8,17\}$ hits only $(3,8)$ and $(5,17)$ twice, covering $318$ distinct pairs with degree sequence $(6^{25},5^2)$.
+
+For the upper bound ($\le 318$), suppose a configuration has $\le 1$ repetition. Since distinct affine lines intersect in $\le 1$ point, at least one block in any repeated pair (or a non-line block if $0$ repetitions) can be deleted to yield a valid $31$-block packing retaining all chosen affine lines, with total degree deficit $7$ relative to $6$. Enumerating all $m\in\{0,\dots,11\}$ line deletions modulo the $12{,}000$ affine automorphisms of $\mathrm{AG}(2,5)$ yields $9{,}728$ orbit representatives (representing $107{,}636{,}402$ line subsets). Extending each to all compatible $31$-block packings and testing all $\le\binom{7}{5}=21$ candidate $32$nd blocks rules out $<2$ repetitions exhaustively (\texttt{affine\_one.cpp}).
+\end{proof}
+
+\begin{proposition}[Overlap Exclusions]\label{prop:overlap}
+No $2$-$(27,5,1)$ packing of size $32$ can share $22$ or more blocks with the Aw--Chee--Ling $31$-block code (up to point relabelling), nor $18$ or more lines with $\mathrm{AG}(2,5)$.
+\end{proposition}
+
+\begin{proof}[Proof Summary]
+Exhaustive search over all $\sum_{k=0}^{9}\binom{31}{k}=31{,}621{,}024$ deletions of $k\le 9$ blocks from Table~\ref{tab:acl31} (\texttt{overlap.cpp}) finds no compatible completion of $k+1$ blocks, ruling out overlaps $\ge 22$. Likewise, testing $m\in\{0,\dots,12\}$ line deletions from $\mathrm{AG}(2,5)$ modulo affine equivalence (\texttt{affine\_overlap.cpp}) excludes overlaps $\ge 18$.
+\end{proof}
+
+\section{Reproducibility, Verification Artifacts, and Trust Boundary}\label{sec:repro}
+
+All computational certificates in the proof of Theorem~\ref{thm:main} are packaged in a self-contained $14$-file suite requiring only Python~3.10+ and a C++17 compiler (\texttt{clang++} or \texttt{g++}), using solely exact integer and bitset arithmetic:
+\begin{itemize}
+\item \textbf{Independently cross-checked components:} (i) the $31$-block lower bound (\texttt{check.py --lower}); (ii) Branch~A layout enumeration (\texttt{ten.cpp} vs.\ \texttt{matching\_first.cpp}, $66{,}254$ representatives); (iii) Branch~A completion exclusion (\texttt{complete4.cpp} vs.\ \texttt{recheck.cpp}, $1{,}221$ terminal selections, $0$ partitions); and (iv) Branch~B six-point classification (\texttt{six.py} vs.\ \texttt{cover\_check.py}, $216$ orbits and $16{,}085$ labelled layouts).
+\item \textbf{Single-implementation component (trust boundary):} The exhaustive $216$-case Branch~B search ($1{,}545{,}363{,}867$ main search nodes) is executed by \texttt{complete5.cpp} and matches \texttt{complete5.log} line-for-line in clean temporary-directory replays. While its pruning and symmetry-breaking arguments are proved in Lemma~\ref{lem:partial} and Proposition~\ref{prop:sym}, an independent re-implementation or formal verification (e.g., in Lean~4 or Coq) of \texttt{complete5.cpp} remains desirable for full peer certification.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{AVZ2000}
+E. Agrell, A. Vardy, and K. Zeger,
+\textit{Upper bounds for constant weight codes},
+IEEE Trans.\ Inform.\ Theory \textbf{46} (2000), 2373--2395.
+
+\bibitem{ACL2003}
+H. K. Aw, Y. M. Chee, and A. C. H. Ling,
+\textit{Six new constant weight binary codes},
+Ars Combin.\ \textbf{67} (2003), 313--318.
+
+\bibitem{BrouwerWeb}
+A. E. Brouwer,
+\textit{Bounds on $A(n,d,w)$}, online tables of binary constant-weight codes,
+\url{https://aeb.win.tue.nl/codes/Andw.html#d8} (checked December 10, 2026).
+
+\bibitem{BSSS1990}
+A. E. Brouwer, J. B. Shearer, N. J. A. Sloane, and W. D. Smith,
+\textit{A new table of constant weight codes},
+IEEE Trans.\ Inform.\ Theory \textbf{36} (1990), 1334--1380.
+
+\bibitem{Johnson1962}
+S. M. Johnson,
+\textit{A new upper bound for error-correcting codes},
+IRE Trans.\ Inform.\ Theory \textbf{8} (1962), 203--207.
+
+\bibitem{MY1993}
+R. C. Mullin and J. Yin,
+\textit{On packings of pairs by quintuples: $v \equiv 3, 9$ or $17 \pmod{20}$},
+Ars Combin.\ \textbf{35} (1993), 161--171.
+
+\bibitem{Schonheim1966}
+J. Sch\"onheim,
+\textit{On maximal systems of $k$-tuples},
+Studia Sci.\ Math.\ Hungar.\ \textbf{1} (1966), 363--368.
+
+\bibitem{SWY2007}
+D. R. Stinson, R. Wei, and J. Yin,
+\textit{Packings}, in \textit{Handbook of Combinatorial Designs}, 2nd ed.\
+(C. J. Colbourn and J. H. Dinitz, eds.), CRC Press, 2007, pp.~550--556.
+
+\bibitem{Yin1994}
+J. Yin,
+\textit{Packing pairs by quintuples: the case $v\equiv 0\pmod 4$},
+Appl.\ Math.\ J.\ Chinese Univ.\ Ser.\ B \textbf{9} (1994), 401--404.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{The 31-Block Aw--Chee--Ling Code}
+
+Table~\ref{tab:acl31} gives the $31$ codewords from Brouwer's archive (\texttt{a27.8.5.31}), both as $5$-element subsets of $\{1,\dots,27\}$ and as $27$-bit binary words.
+
+\begin{table}[htbp]
+\centering
+\caption{The 31 Aw--Chee--Ling codewords of $A(27,8,5)\ge 31$}
+\label{tab:acl31}
+\scriptsize
+\begin{tabular}{rll@{\qquad}rll}
+\toprule
+\# & $5$-Subset & Binary word ($1\dots 27$) & \# & $5$-Subset & Binary word ($1\dots 27$) \\
+\midrule
+1 & $5,8,14,25,27$ & \texttt{000010010000010000000000101} & 17 & $6,13,16,19,25$ & \texttt{000001000000100100100000100} \\
+2 & $3,7,10,21,25$ & \texttt{001000100100000000001000100} & 18 & $5,6,12,17,21$ & \texttt{000011000001000010001000000} \\
+3 & $3,8,13,17,24$ & \texttt{001000010000100010000001000} & 19 & $4,6,18,24,26$ & \texttt{000101000000000001000001010} \\
+4 & $7,12,14,20,24$ & \texttt{000000100001010000010001000} & 20 & $3,6,15,20,23$ & \texttt{001001000000001000010010000} \\
+5 & $3,9,14,19,26$ & \texttt{001000001000010000100000010} & 21 & $2,9,16,21,24$ & \texttt{010000001000000100001001000} \\
+6 & $5,7,16,23,26$ & \texttt{000010100000000100000010010} & 22 & $2,13,20,26,27$ & \texttt{010000000000100000010000011} \\
+7 & $4,7,17,19,22$ & \texttt{000100100000000010100100000} & 23 & $2,8,12,19,23$ & \texttt{010000010001000000100010000} \\
+8 & $4,8,10,16,20$ & \texttt{000100010100000100010000000} & 24 & $2,7,11,15,18$ & \texttt{010000100010001001000000000} \\
+9 & $4,13,14,21,23$ & \texttt{000100000000110000001010000} & 25 & $2,6,10,14,22$ & \texttt{010001000100010000000100000} \\
+10 & $5,9,13,18,22$ & \texttt{000010001000100001000100000} & 26 & $1,22,23,24,25$ & \texttt{100000000000000000000111100} \\
+11 & $10,17,18,23,27$ & \texttt{000000000100000011000010001} & 27 & $1,18,19,20,21$ & \texttt{100000000000000001111000000} \\
+12 & $5,10,15,19,24$ & \texttt{000010000100001000100001000} & 28 & $1,14,15,16,17$ & \texttt{100000000000011110000000000} \\
+13 & $8,15,21,22,26$ & \texttt{000000010000001000001100010} & 29 & $1,10,11,12,13$ & \texttt{100000000111100000000000000} \\
+14 & $4,9,12,15,27$ & \texttt{000100001001001000000000001} & 30 & $1,6,7,8,9$ & \texttt{100001111000000000000000000} \\
+15 & $3,11,16,22,27$ & \texttt{001000000010000100000100001} & 31 & $1,2,3,4,5$ & \texttt{111110000000000000000000000} \\
+16 & $9,11,17,20,25$ & \texttt{000000001010000010010000100} & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{SHA-256 Verification Manifest}
+
+\begin{table}[htbp]
+\centering
+\caption{SHA-256 checksums for all 14 files in the self-contained verification package}
+\label{tab:sha256}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+File & SHA-256 Digest \\
+\midrule
+\texttt{check.py} & \texttt{5d64ffc38c7fa8d7d320966ba60d46ccee3d77d48aa91187b64fd8d4043c7bab} \\
+\texttt{exhaust.py} & \texttt{7ef49f3b92010ba307418f3036e3b6ec5d932384011c3f09f94bf6461015eb7d} \\
+\texttt{lower31.txt} & \texttt{3cb820fb6ee49e077a10a1de771dc2653a700c8b0727b679471e8918183cfd68} \\
+\texttt{ten.cpp} & \texttt{20ee28fb836bdb05ae82926105ee78efe8496794cc5705d34b072ff48940d7c6} \\
+\texttt{matching\_first.cpp} & \texttt{84e35a768c1707cae10c2ecf1af7666294f0a930ae94c0d98f003608d605ee68} \\
+\texttt{canonical.hpp} & \texttt{f6da2d8f8a37bd1baedf9450778f7b6aaaa2bd2a45f316f2a20087801917ed1e} \\
+\texttt{complete4.cpp} & \texttt{db47a4c07667e2075788f62f62a1a8c08b19ef50f3e33377a4e05196493d0420} \\
+\texttt{recheck.cpp} & \texttt{2100762a44dbb2f908ef5f07285a800bdd630894ddc098a0a2fbe4d1678fda78} \\
+\texttt{six.py} & \texttt{07281f30129458bd2e11e896deb23e06577d20973fd118187fb61fb6e65e0ee6} \\
+\texttt{cover\_check.py} & \texttt{cc0cfadfa9914d837b3cdbbc9b3dbbb06cf59e0b1c81c0b0593bda57d0d772ca} \\
+\texttt{complete5.cpp} & \texttt{7fd1ab5c8687d00e534bdef288a8dd0282e5f521d3a00008c226a7c02d21a22a} \\
+\texttt{six.txt} & \texttt{a49aed3ce701a442d29f6030de91a4ef5656767ec27d147e4356a7963726b4c1} \\
+\texttt{complete5.log} & \texttt{cf58db290958eccc2d125031bfb67990228ea701e72a1f8a4c78e7ef9fca50e6} \\
+\texttt{replay.log} & \texttt{b6c83569b382358712c0fc41b77fd71423e0c461f4e556db6d75c675f5ac0aff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

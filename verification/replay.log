@@ -1,0 +1,29 @@
+lower bound: 31 blocks, 310 different pairs
+total 66254
+0 126
+1 2339
+2 14742
+3 30466
+4 17282
+5 1299
+all 66254
+degree-four projections checked 66254
+degree four: 1221 final selections, no valid partition
+degree four recheck: checked 66254 calls 2686810 complete selections 1221 no survivor
+adjacent 0 count 177 by largest block Counter({3: 124, 4: 36, 2: 12, 5: 5})
+adjacent 1 count 39 by largest block Counter({3: 27, 4: 7, 2: 4, 5: 1})
+adjacent 0 classes 177 labelled 9403
+adjacent 1 classes 39 labelled 6682
+completed 20 of 216
+completed 40 of 216
+completed 60 of 216
+completed 80 of 216
+completed 100 of 216
+completed 120 of 216
+completed 140 of 216
+completed 160 of 216
+completed 180 of 216
+completed 200 of 216
+completed 216 of 216
+degree five: checked 216 patterns against the reference counts
+Upper and lower bounds agree: A(27,8,5) = 31

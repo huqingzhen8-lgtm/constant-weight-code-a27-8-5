@@ -1,0 +1,465 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setCJKmainfont{Songti SC}[BoldFont=STSong,ItalicFont=Kaiti SC]
+\setCJKsansfont{PingFang SC}
+\setCJKmonofont{PingFang SC}
+
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,linkcolor=blue!55!black,citecolor=blue!55!black,urlcolor=blue!55!black]{hyperref}
+
+\definecolor{boxbg}{HTML}{F6F8FA}
+\definecolor{boxframe}{HTML}{CBD5E1}
+\definecolor{codebg}{HTML}{F8FAFC}
+
+\newenvironment{thmbox}[1][]{%
+  \par\medskip\noindent
+  \begin{minipage}{\linewidth}
+  \setlength{\fboxsep}{10pt}%
+  \colorbox{boxbg}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+  \ifx&#1&\else\textbf{#1}\par\smallskip\fi
+}{%
+  }}%
+  \end{minipage}\par\medskip
+}
+
+\newtheoremstyle{zhplain}%
+  {8pt}{8pt}{\normalfont}{}{\bfseries}{。}{.5em}{}
+\theoremstyle{zhplain}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{corollary}[theorem]{推论}
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{remark}[theorem]{注记}
+
+\renewenvironment{proof}[1][证明]{\par\noindent\textbf{#1。}\ }{\hfill$\square$\par\medskip}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{boxframe},
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small 二元常重码 $A(27,8,5)=31$ 的计算机辅助证明}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\setlength{\parskip}{4pt}
+\linespread{1.22}
+
+\title{\textbf{27 个点上最多能放多少个五元组？}\\[4pt]
+\large 二元常重码 $A(27,8,5)=31$ 的计算机辅助证明}
+\author{Qingzhen Hu}
+\date{2026 年 12 月 10 日}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{thmbox}[主要结论]
+\begin{theorem}[主定理]
+设 $V$ 有 $27$ 个元素，$\mathcal{B}$ 是由 $V$ 的五元子集组成的集合族。若任意两个不同的 $B,B'\in\mathcal{B}$ 都满足 $|B\cap B'|\le 1$，则 $|\mathcal{B}|\le 31$，且等号可以达到。等价地，二元常重码最大码字数满足
+\[
+\boxed{A(27,8,5)=31.}
+\]
+\end{theorem}
+
+\begin{corollary}[新上界推论]
+对码长 $28$、重量 $6$、最小汉明距离 $8$ 的二元常重码应用 Johnson 单坐标缩短界，立即得到
+\[
+A(28,8,6)\le\left\lfloor\frac{28}{6}A(27,8,5)\right\rfloor=\left\lfloor\frac{28\times 31}{6}\right\rfloor=144,
+\]
+将 Brouwer 参数表中该项的已知区间 $132\text{--}149$ 收紧为 $132\text{--}144$；再递推一步可得 $A(29,8,7)\le\lfloor\frac{29\times 144}{7}\rfloor=596$（原界为 $617$）。
+\end{corollary}
+\end{thmbox}
+
+\noindent 本文给出完整且可逐类复算的计算机辅助证明文件（附完整源码、下界构造与逐类复算数据说明），计算部分全部为有限情形的确定性无浮点穷举，目前尚待独立同行复核。
+
+\section{问题、下界与证明路线}
+
+称一个五元子集为一个\textbf{块}，称满足任意两块至多交一点的块族为\textbf{装填}（packing）。任意两个块至多交一点，等价于每个无序点对至多被使用一次，即一个 $2$-$(27,5,1)$ 装填设计。若把块写成长度 $27$、汉明重量 $5$ 的二元示性向量 $\mathbf{1}_B\in\{0,1\}^{27}$，则两个向量的汉明距离为
+\[
+d_H(\mathbf{1}_B,\mathbf{1}_{B'})=10-2|B\cap B'|.
+\]
+故求最大块数等价于求最小汉明距离至少为 $8$ 的二元常重码的最大码字数 $A(27,8,5)$（亦记作装填数 $D(27,5,2)$）。
+
+\subsection{已知的 31 块下界构造}
+
+Aw、Chee 和 Ling (2003) 的构造给出了下界 $A(27,8,5)\ge 31$（将早期 BSSS 1990 年表中的 $30$ 提升至 $31$）。下表采用 Brouwer 参数表（\texttt{a27.8.5.31}）收录的 $31$ 个码字，按 $1$ 至 $27$ 编号逐行列出五个 $1$ 所在的位置。原始二元比特串见复算包中的 \texttt{lower31.txt}。
+
+\begin{table}[htbp]
+\centering
+\caption{Aw--Chee--Ling 构造的 31 个五元组（点编号 $1$ 至 $27$）}
+\label{tab:acl31}
+\small
+\begin{tabular}{rl@{\qquad}rl}
+\toprule
+编号 & 五元组 & 编号 & 五元组 \\
+\midrule
+1 & $5, 8, 14, 25, 27$ & 17 & $6, 13, 16, 19, 25$ \\
+2 & $3, 7, 10, 21, 25$ & 18 & $5, 6, 12, 17, 21$ \\
+3 & $3, 8, 13, 17, 24$ & 19 & $4, 6, 18, 24, 26$ \\
+4 & $7, 12, 14, 20, 24$ & 20 & $3, 6, 15, 20, 23$ \\
+5 & $3, 9, 14, 19, 26$ & 21 & $2, 9, 16, 21, 24$ \\
+6 & $5, 7, 16, 23, 26$ & 22 & $2, 13, 20, 26, 27$ \\
+7 & $4, 7, 17, 19, 22$ & 23 & $2, 8, 12, 19, 23$ \\
+8 & $4, 8, 10, 16, 20$ & 24 & $2, 7, 11, 15, 18$ \\
+9 & $4, 13, 14, 21, 23$ & 25 & $2, 6, 10, 14, 22$ \\
+10 & $5, 9, 13, 18, 22$ & 26 & $1, 22, 23, 24, 25$ \\
+11 & $10, 17, 18, 23, 27$ & 27 & $1, 18, 19, 20, 21$ \\
+12 & $5, 10, 15, 19, 24$ & 28 & $1, 14, 15, 16, 17$ \\
+13 & $8, 15, 21, 22, 26$ & 29 & $1, 10, 11, 12, 13$ \\
+14 & $4, 9, 12, 15, 27$ & 30 & $1, 6, 7, 8, 9$ \\
+15 & $3, 11, 16, 22, 27$ & 31 & $1, 2, 3, 4, 5$ \\
+16 & $9, 11, 17, 20, 25$ & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+上述 $31$ 块各产生 $\binom{5}{2}=10$ 个无序点对，合并去重后恰有 $310$ 个不同点对，因而构造完全合法。使用复算包执行 \texttt{python3 check.py --lower} 即可直接复核。
+
+\subsection{假设存在 32 块，只可能有两种度数分布}
+
+点 $p\in V$ 的\textbf{度数} $d(p)$ 是包含它的块数。称与 $p$ 同时出现在某个块中的其他点为 $p$ 的\textbf{搭档}。每个经过 $p$ 的块增加 $4$ 个不同的搭档，且搭档不能重复，因此
+\[
+4d(p)\le 26,\qquad d(p)\le 6,\qquad 5|\mathcal{B}|=\sum_{p\in V}d(p)\le 27\times 6=162.
+\]
+由此得 Johnson/Sch\"onheim 初步上界 $|\mathcal{B}|\le\lfloor 162/5\rfloor=32$。若恰有 $32$ 块，各点相对 $6$ 的总度数缺额只有
+\[
+\sum_{p\in V}(6-d(p))=162-5\times 32=2.
+\]
+因此只须排除下表所示的两种度数分布。表中``布局''指第~\ref{sec:projection} 节定义的剩余投影在重标号下的代表类。
+
+\begin{table}[htbp]
+\centering
+\caption{假定 $|\mathcal{B}|=32$ 时仅有的两类度数分布及排除汇总}
+\label{tab:branches}
+\begin{tabular}{llrrr}
+\toprule
+分支 & 度数分布 & 投影点数 $|H|$ & 布局代表数 & 可行补全数 \\
+\midrule
+A & $1$ 个四度点、$26$ 个六度点 & $10$ & $66{,}254$ & $0$ \\
+B & $2$ 个五度点、$25$ 个六度点 & $6$ & $216$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{证明思路。} 选取一个低度点 $x$，观察从未与 $x$ 同块的其余点，它们构成一个仅有 $10$ 点或 $6$ 点的小集合 $H$。先列全所有剩余块在 $H$ 上留下的投影多重集（在点与行重标号下的全部代表），再检查每种投影布局能否补回原来的 $27$ 点系统。该方法对任意装填普遍成立，不依赖任何对称性假设。
+
+\section{投影与补全的等价性}\label{sec:projection}
+
+取低度点 $x\in V$，设 $d(x)=r$，其中 $r=4$（分支 A）或 $r=5$（分支 B）。经过 $x$ 的 $r$ 个块删去 $x$ 后，留下两两不交的四元组 $G_1,\dots,G_r$（若其中两个相交，就会重复使用含 $x$ 的点对）。记
+\[
+S=G_1\cup\cdots\cup G_r,\qquad H=V\setminus(S\cup\{x\}).
+\]
+$S$ 是 $x$ 的全部搭档，$H$ 是从未与 $x$ 同块的点。于是 $|S|=4r$，$|H|=26-4r$。
+
+移去经过 $x$ 的 $r$ 个块后，把剩下的 $m=32-r$ 个块称为``行''。对第 $i$ 行（$1\le i\le m$），令 $R_i$ 为该块与 $H$ 的交集，$h_i=|R_i|$。每一行从每个四元组 $G_j$ 中至多取一点，因此 $5-r\le h_i\le 5$。一个\textbf{布局}（layout）是各投影 $R_1,\dots,R_m$ 组成的多重集。即便两行在 $H$ 上的投影都是同一个单点或都是空集，补全时它们仍占有各自不同的行号。
+
+\begin{lemma}[补全等价条件]\label{lem:completion}
+给定一个由 $m=32-r$ 行组成的 $H$-布局 $(R_1,\dots,R_m)$，其中每个 $z\in H$ 出现的次数等于其指定度数 $d(z)$，且 $H$ 内任意点对至多出现一次。对每个 $s\in S$，用 $P_s\subseteq\{1,\dots,m\}$ 表示包含 $s$ 的剩余行编号集合。该布局可以补全为一个合法的 $32$ 块装填，当且仅当能选出一族集合 $\{P_s:s\in S\}$ 满足：
+\begin{enumerate}[label=\arabic*.]
+\item 对每个 $s\in S$，$|P_s|=d(s)-1$，且 $\{R_i:i\in P_s\}$ 两两不交；
+\item 每个行号 $i\in\{1,\dots,m\}$ 恰好属于 $5-h_i$ 个集合 $P_s$，且任意两个不同的 $s,t\in S$ 满足 $|P_s\cap P_t|\le 1$；
+\item 这 $4r$ 个集合 $\{P_s:s\in S\}$ 可以划分为 $r$ 类，每类 $4$ 个，使得同类的四个行号集合两两不交。
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+必要性。在原 $32$ 块装填中，条件 1 避免重复使用 $H$ 与 $S$ 之间的点对；条件 2 保证每行恰有五点，且剩余 $m$ 行之间不重复使用 $S$ 内点对；在原先经过 $x$ 的每个块 $G_j\cup\{x\}$ 中，四个点已两两同块，故在其余 $m$ 行中不能再相遇，这恰好给出条件 3。
+
+充分性。将每个 $s\in S$ 填入 $P_s$ 指定的各行；对条件 3 中的每一类，把对应的四个点与 $x$ 组成一个新块。由预设与三个条件，$H$ 内、$S$ 内、$H$ 与 $S$ 之间以及所有含 $x$ 的点对均至多使用一次，每块均恰有 $5$ 点，总块数为 $m+r=32$。
+\end{proof}
+
+\begin{lemma}[两个必需的计数条件]\label{lem:counts}
+由引理~\ref{lem:completion} 第 1 条，和式 $t_s=\sum_{i\in P_s}h_i$ 恰为 $s$ 遇到的不同 $H$ 点数。对于六度点 $s\in S$，它在剩余五行中共遇见 $20$ 个不同搭档，其中至多 $4r-4$ 个来自其他 $r-1$ 个初始四元组，故
+\[
+t_s\ge 20-(4r-4)=24-4r.
+\]
+这在分支 A 中给出 $t_s\ge 8$，在分支 B 中给出 $t_s\ge 4$；若在分支 B 中另一个五度点位于 $S$，它只选四行，允许 $t_s\ge 0$。
+
+进一步，对每个 $z\in H$，它在剩余行中还缺失的 $S$-搭档数目（即漏掉 $z$ 的 $S$ 点个数）必恰为
+\[
+L_z=4r-\sum_{i:z\in R_i}(5-h_i).
+\]
+\end{lemma}
+
+\begin{proof}
+$t_s$ 的下界已由上文搭档计数直接得出。对 $z\in H$，包含 $z$ 的各行分别填入 $5-h_i$ 个 $S$ 点，且因 $H$--$S$ 点对不能重复，这些 $S$ 点彼此不同，总数为 $\sum_{i:z\in R_i}(5-h_i)$，从 $|S|=4r$ 中减去即得漏掉 $z$ 的 $S$ 点数 $L_z$。搜索时，每个选定的 $P_s$ 除消耗对应行号的需求外，还对每个未覆盖的 $z\in H\setminus\bigcup_{i\in P_s}R_i$ 消耗一次 $L_z$，从而能同步检测全局需求矛盾并保留全部合法解。
+\end{proof}
+
+\section{排除一个四度点的情形（分支 A）}
+
+在分支 A 中，$|S|=16$，$|H|=10$，剩余 $m=28$ 行。所有点除 $x$ 外皆为六度点。每个 $z\in H$ 在其余 $26$ 个点中恰有两点从未与它同块，其中一个是 $x$，故每个 $H$ 点在 $H$ 内至多漏掉一个点，从而 $H$ 内未被覆盖的点对构成一个大小为 $k$ 的\textbf{匹配}（无公共端点），$0\le k\le 5$。
+
+\subsection{完整列出十点布局}
+
+令 $n_j$ 为大小为 $j$ 的投影个数。由于 $5-r=1$，每行至少含一个 $H$ 点（$1\le h_i\le 5$）。双计数给出
+\[
+\sum_{i=1}^{28}h_i=60,\qquad \sum_{i=1}^{28}\binom{h_i}{2}=45-k,\qquad \sum_{i=1}^{28}1=28.
+\]
+从而
+\begin{equation}\label{eq:branchA}
+n_3+3n_4+6n_5=\sum_{i=1}^{28}\frac{(h_i-1)(h_i-2)}{2}=(45-k)-60+28=13-k.
+\end{equation}
+称大小至少为 $3$ 的投影为\textbf{大投影}。一旦固定大投影集合和 $k$ 条缺失匹配边，剩余布局便被唯一确定：
+\begin{itemize}
+\item 每个既未被大投影覆盖、又不属于缺失匹配的点对，必须单独成为一个二元投影；
+\item 最后用单点投影将每个点补足到 $6$ 次；若某点出现次数已超过 $6$ 则舍弃。
+\end{itemize}
+具体而言，令 $e_z\in\{0,1\}$ 表示 $z$ 是否为缺失匹配端点，令 $g_z=\sum_{i:z\in R_i,\,h_i\ge 3}(h_i-2)$。将 $z$ 的 $h_i-1$ 个搭档放入同一个大投影，相比逐对单独放入减少了 $h_i-2$ 次出现；因此填完二元投影时，$z$ 共出现 $9-e_z-g_z$ 次。合法性要求 $9-e_z-g_z\le 6$，即 $e_z+g_z\ge 3$。
+
+\subsection{两种独立枚举与两种独立补全}
+
+第一种枚举由 \texttt{ten.cpp} 实现：按~\eqref{eq:branchA} 式枚举大投影（要求任意两大投影至多交一点），再从未被覆盖的点对中选取大小为 $k$ 的匹配，补齐二元与单点投影。
+
+第二种枚举由 \texttt{matching\_first.cpp} 实现：先固定一个标准的 $k$ 边匹配（同大小的匹配在重标号下等价），再按大小不增的次序加入大投影。对于大小为 $h\ge 3$ 的投影，所有 $z$ 上的 $g_z$ 总增量为 $h(h-2)$，而它在~\eqref{eq:branchA} 式中消耗的代价为 $c(h)=\binom{h-1}{2}$；注意到 $h(h-2)\le 3\binom{h-1}{2}$ 对 $h\in\{3,4,5\}$ 恒成立（$3\le 3\cdot 1$、$8\le 3\cdot 3$、$15\le 3\cdot 6$），故当尚待补足的总缺额 $\sum_z\max(0,3-e_z-g_z)$ 超过剩余代价的三倍时可以安全剪枝。
+
+两者都在点和行的置换重排下执行完全正则化去重（见第~\ref{sec:soundness} 节），均得到完全一致的 $66{,}254$ 个布局代表。
+
+\begin{table}[htbp]
+\centering
+\caption{分支 A（一个四度点）按缺失匹配大小 $k$ 统计的布局数与搜索结果}
+\label{tab:branchA}
+\begin{tabular}{lrrrrrrr}
+\toprule
+缺失点对数 $k$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & 合计 \\
+\midrule
+布局代表数 & $126$ & $2{,}339$ & $14{,}742$ & $30{,}466$ & $17{,}282$ & $1{,}299$ & $66{,}254$ \\
+进入最终分组的选择数 & $205$ & $1{,}014$ & $0$ & $2$ & $0$ & $0$ & $1{,}221$ \\
+可行 $4+4+4+4$ 分组数 & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+对每个布局，枚举全部由五个投影两两不交的行组成的集合，要求覆盖至少 $8$ 个 $H$ 点（$t_s\ge 8$）。若 $z$ 为缺失匹配端点则 $L_z=0$，否则 $L_z=1$。第一种补全程序 \texttt{complete4.cpp} 用位集合预先滤除冲突候选并逐组划分四类；第二种独立程序 \texttt{recheck.cpp}（读取 \texttt{matching\_first.cpp} 的输出）直接扫描候选列表，采用不同的支点评分（$\text{sizes}_i/\text{left}_i$ 最小比值）以及逐点着色的分组算法。两种独立实现各自完成全部 $66{,}254$ 个布局，均恰好遇到 $1{,}221$ 个满足前两项条件的末端选择，均无任何可行 $4+4+4+4$ 分组。
+
+由引理~\ref{lem:completion}，\textbf{分支 A 不可能成立}。
+
+\section{排除两个五度点的情形（分支 B）}
+
+记两个五度点为 $x,y$，从 $x$ 出发做投影。此时 $|S|=20$，$|H|=6$，剩余 $m=27$ 行。由于 $5-r=0$，此处必须允许空投影（$h_i=0$）。
+
+\subsection{六点布局的完整分类与带标号核验}
+
+若 $x,y$ 同块，则 $y\in S$，所有 $6$ 个 $H$ 点均为六度点；若 $x,y$ 不同块，则 $y\in H$，其余 $5$ 个 $H$ 点为六度点。每个六度 $H$ 点已漏掉 $x$，故在 $H$ 内至多漏掉一个搭档。以未覆盖点对为边构造 $H$ 上的缺失图：
+\begin{itemize}
+\item 当 $y\in S$（两五度点同块）时，缺失图是 $K_6$ 中的一个匹配；
+\item 当 $y\in H$（两五度点不同块）时，缺失图是一个以 $y$ 为中心的星加上其余顶点上的匹配（两部分顶点不相交，均允许为空）。
+\end{itemize}
+固定缺失图后，枚举大小 $3$ 至 $5$ 的大投影，按第 $3$ 节方法补齐二元与单点投影；若总行数超过 $27$ 则舍弃，否则补空行至 $27$。在保持 $H$ 中同度数点等价的置换下，共得 $216$ 个轨道代表，按缺失边数 $k$ 分布如下：
+
+\begin{table}[htbp]
+\centering
+\caption{分支 B（两个五度点）六点布局代表分类（按缺失边数 $k$）}
+\label{tab:branchB_class}
+\begin{tabular}{lrrrrrrr}
+\toprule
+两个五度点位置 & $k=0$ & $k=1$ & $k=2$ & $k=3$ & $k=4$ & $k=5$ & 合计 \\
+\midrule
+不同块（$y\in H$） & $17$ & $47$ & $60$ & $38$ & $12$ & $3$ & $177$ \\
+同块（$y\in S$） & $9$ & $13$ & $12$ & $5$ & $0$ & $0$ & $39$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+主枚举由 \texttt{six.py} 生成并输出至 \texttt{six.txt}。为确保分类既不重也不漏，程序 \texttt{cover\_check.py} 通过完全独立的方式进行带标号核验：在 $6$ 个点上枚举 $K_6$ 全部 $2^{15}$ 个缺失边集，筛去违反度数条件者；对余下边集每次取尚未处理的字典序最小边，递归尝试所有包含该边的 $2$ 至 $5$ 点完全子图并消去其边，最后补齐单点与空行。结果显示：
+\begin{itemize}
+\item 不同块（固定 $y=0$，允许其余 $5$ 点置换）：共 $9{,}403$ 个带标号布局，恰等于 $177$ 个轨道的不交并；
+\item 同块（允许全部 $6$ 点置换）：共 $6{,}682$ 个带标号布局，恰等于 $39$ 个轨道的不交并。
+\end{itemize}
+合计 $16{,}085$ 个带标号布局逐项核验无误。
+
+\subsection{候选集合与部分分组剪枝}
+
+在分支 B 中，普通 $S$ 点选 $5$ 行且满足引理~\ref{lem:counts} 的 $t_s\ge 4$；若 $y\in S$，恰有一个特殊点选 $4$ 行（允许 $t_s\ge 0$）。在选齐全部 $20$ 个集合之前，可以检测部分选择是否仍可能完成 $5$ 类（每类 $4$ 个）的划分。
+
+设在当前部分选择中已选出点 $s$ 对应的集合 $P_s$，记 $p_s=|P_s|$。点 $s$ 在所选行内遇到的不同 $S$ 点数为 $\sum_{i\in P_s}(4-h_i)=4p_s-t_s$。$S$ 中除 $s$ 外另有 $19$ 点，其中恰有 $3$ 个与 $s$ 同属一个初始四元组（它们在剩余行中不得再与 $s$ 相遇）。因此，整个 $S$ 中\textbf{与 $s$ 不同类且行号集合与 $P_s$ 不交}的点数恰为
+\begin{equation}\label{eq:Es}
+E_s=19-(4p_s-t_s)-3=16-4p_s+t_s.
+\end{equation}
+对普通点（$p_s=5$）有 $E_s=t_s-4\ge 0$；对选四行的特殊点（$p_s=4$）有 $E_s=t_s\ge 0$。
+
+若在当前已选集合中已有 $D_s$ 个其他集合与 $P_s$ 不交，则其中至多 $E_s$ 个可以属于其他类，故 $s$ 在当前已选集合中至少必须拥有
+\[
+m_s=\max(0,D_s-E_s)
+\]
+个同类伙伴。当 $m_s>3$ 时可立即排除；当 $E_s=0$ 时，所有已经与 $P_s$ 不交的集合都必须与 $P_s$ 同类，因此它们彼此之间也必须两两不交。
+
+程序 \texttt{complete5.cpp} 中的 \texttt{feasible} 与 \texttt{boundedPartition} 递归检查当前已选集合能否划分为至多 $5$ 类（每类至多 $4$ 个，类内集合两两不交，且每个成员在类内的伙伴数至少为 $m_s$）。任一完整可行解限制到当前已选子集必满足上述条件，因此该部分分组剪枝绝对安全。
+
+\subsection{全量计算结果}
+
+程序 \texttt{complete5.cpp} 对 \texttt{six.txt} 中全部 $216$ 个布局彼此独立地从头搜索，没有任何时间、内存或节点上限。主搜索节点数指进入 \texttt{dfs} 递归的次数（含根节点，不含内部 \texttt{boundedPartition} 调用）。按缺失边数 $k$ 汇总如下：
+
+\begin{table}[htbp]
+\centering
+\caption{分支 B 全部 216 个布局的穷举搜索节点数与排除结果}
+\label{tab:branchB_nodes}
+\begin{tabular}{rrr}
+\toprule
+$k$ & 不同块的搜索节点 & 同块的搜索节点 \\
+\midrule
+$0$ & $687{,}590{,}818$ & $320{,}690{,}476$ \\
+$1$ & $350{,}147{,}676$ & $106{,}228{,}775$ \\
+$2$ & $72{,}144{,}513$ & $4{,}098{,}406$ \\
+$3$ & $4{,}273{,}218$ & $93{,}705$ \\
+$4$ & $92{,}997$ & --- \\
+$5$ & $3{,}283$ & --- \\
+\midrule
+\textbf{合计} & \textbf{1,114,252,505} & \textbf{431,111,362} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+共计 \textbf{1,545,363,867} 个主搜索节点，全部无解，且部分分组剪枝在进入第 $20$ 层前已筛去所有冲突分支（故末端 \texttt{colour} 调用次数为 $0$）。由引理~\ref{lem:completion}，\textbf{分支 B 也不可能成立}。结合表~\ref{tab:acl31} 的 $31$ 块构造，主定理证毕。
+
+\section{枚举和剪枝为何不漏解}\label{sec:soundness}
+
+\subsection{布局重标号（\texttt{canonical.hpp}）}
+
+在十点布局生成中，每个大投影和缺失匹配边都以位掩码记录（两者由基数区分）。\texttt{canonical.hpp} 对行和列同时重排：每一步根据固定不变量选择下一行，并把此前取值相同的列等价类按当前行的 $1$ 和 $0$ 细分为两类。比较得分仅依赖列度数与行间交集；若多行并列最高分，则递归遍历所有并列分支并在叶节点比较完整重排后的行向量字典序。由于任何返回的正则键均由输入经实际的行列置换产生，合并相同键绝不会合并两个不等价布局；而逐层加入大投影时遍历所有满足交集限制的子集，保证了任何原布局的扩展都随重标号被完整保留。
+
+\subsection{按需求分支}
+
+每个行号 $i$ 的需求为 $5-h_i$，每个 $H$ 点 $z$ 的漏配需求为 $L_z$；在分支 B 且 $y\in S$ 时，再增加一个需求为 $1$ 的特殊四行集合位置。搜索树每层选定一个尚有需求的位置作支点，按固定顺序遍历命中该支点的候选 $P$，当前分支假定所选正是剩余解中命中该支点的第一个候选，因而同一支点上排在 $P$ 之前的候选可以从后续搜索中删除。选入 $P$ 后，滤除与 $P$ 共有至少两个行号的冲突候选以及会超出已满需求的候选；若任一位置的剩余需求超过可用候选数，立即回溯。核心递归如下：
+
+\begin{lstlisting}[language=]
+Search(selected, remaining_need, candidates):
+    if len(selected) == 4r:
+        verify all remaining_need == 0 and run final group partition
+    if any position has remaining_need > count of active candidates hitting it:
+        return false
+    choose pivot with remaining_need > 0
+    for each candidate P hitting pivot in fixed order:
+        remove P from candidates (also excluded for subsequent siblings)
+        if P is non-canonical under Section 5.3 symmetry rules: continue
+        select P, decrement remaining_need
+        if partial-grouping check feasible() passes:
+            filter conflicting candidates (|P & Q| >= 2) and saturated demands
+            if Search(selected + [P], need, filtered): return true
+        restore remaining_need and selected
+    return false
+\end{lstlisting}
+
+先忽略重标号剪枝。给定任意一个完整解，在每一步总选取解中命中当前支点的最小剩余候选；该选择一定存在，且解中尚未选取的其余候选均不会被冲突或需求过滤误删，故每个完整解至少对应一条搜索路径。
+
+\subsection{五度点搜索中的动态等价剪枝}
+
+在 \texttt{complete5.cpp} 中，候选（连同行号顺序）按给定编码排序，搜索施加两类动态对称性破缺：
+\begin{enumerate}[label=\arabic*.]
+\item \textbf{同型行互换（\texttt{earlier}）：} 若两行具有相同的 $H$ 投影、在已选集合中的出现历史完全相同，且均尚未被用作支点或覆盖，则它们可互换；任何候选若使用了靠后行却略过紧邻的靠前可互换行，即可跳过。
+\item \textbf{前缀符号置换（\texttt{stabilizer} + \texttt{representative}）：} 在前五层（\texttt{depth < 5}）且尚未使用 $H$ 点漏配需求作为支点时，还允许使用保持 $H$ 投影多重集的 $H$ 点置换（当 $y\in H$ 时固定 $y=0$），其诱导的行重排必须保持每个已选集合并固定所有已用过的行支点（含当前支点）。若当前候选 $P$ 在此类置换下可映为字典序更小的行集合掩码，则跳过 $P$。
+\end{enumerate}
+
+\begin{proposition}[动态对称破缺的完备性]
+若给定六点布局存在至少一个完整解，则经上述两类剪枝后的 \texttt{complete5.cpp} 搜索必然能找到解。
+\end{proposition}
+
+\begin{proof}
+假设存在完整解。在所有完整解按第 $5.2$ 节无剪枝分支得到的路径中，取每一步所选候选的行集合掩码按（逐层字典序、掩码低位优先）极小的一条路径 $\Pi=(P_0,P_1,\dots,P_{19})$。设某一步 $d$ 上 $P_d$ 未通过上述两条规则之一，即存在允许的行置换 $\sigma$（满足两行历史相同或由 $H$-自同构诱导）固定前 $d$ 个已选集合 $P_0,\dots,P_{d-1}$ 以及前 $d$ 步使用过的所有支点，且 $\sigma(P_d)$ 严格先于 $P_d$。
+
+将 $\sigma$ 作用于该完整解，仍得到一个合法完整解 $\mathcal{S}'$。检查 $\mathcal{S}'$ 在第 $5.2$ 节支点规则下走出的路径 $\Pi'$：
+\begin{itemize}
+\item 若在某一步 $t<d$，新解 $\mathcal{S}'$ 中命中该步支点的最小候选严格小于原路径的 $P_t$，则 $\Pi'$ 在第 $t$ 步已严格小于 $\Pi$；
+\item 否则前 $d$ 步的支点与所选候选均与 $\Pi$ 完全一致，从而第 $d$ 步的支点也仍保持（因 $\sigma$ 固定至第 $d$ 步的所有行支点，并在第二种规则中要求未使用漏配需求支点），故 $\sigma(P_d)$ 命中第 $d$ 步支点且严格小于 $P_d$，于是 $\Pi'$ 在第 $d$ 步严格小于 $\Pi$。
+\end{itemize}
+两种情形均与 $\Pi$ 的字典序极小性矛盾。故路径 $\Pi$ 必能通过全部剪枝。
+\end{proof}
+
+\section{结论、可信边界与复算方式}
+
+所有 $32$ 块的度数分布均已被完全排除，而第 $1$ 节的 $31$ 块 Aw--Chee--Ling 构造已直接验证合法，因此 $\boxed{A(27,8,5)=31}$。
+
+\paragraph{验证范围与可信边界。}
+本证明的计算部分采用零浮点整数运算，并按``布局重标号生成 + 完备穷举搜索''实现：
+\begin{itemize}
+\item 下界 $31$ 块及 $310$ 个不交点对由 \texttt{check.py --lower} 直接验证；
+\item 分支 A（四度点）拥有两套独立布局生成器（\texttt{ten.cpp} 与 \texttt{matching\_first.cpp}）以及两套独立补全搜索实现（\texttt{complete4.cpp} 与 \texttt{recheck.cpp}），两者均得到 $66{,}254$ 个代表、$1{,}221$ 个末端候选、$0$ 个可行分组；
+\item 分支 B（五度点）的六点布局分类（$216$ 类）已由独立带标号边划分程序 \texttt{cover\_check.py} 核验（$9{,}403+6{,}682=16{,}085$ 个带标号布局）；核心 $216$ 类搜索（共 $1{,}545{,}363{,}867$ 个节点）由无跨类依赖的 \texttt{complete5.cpp} 在干净目录中全量复算并逐行匹配参考日志 \texttt{complete5.log}。需要诚实指出，\texttt{complete5.cpp} 目前为单一 C++17 实现，尚待独立第三方双实现或形式化验证（如 Lean 4 / Coq）进一步复核。
+\end{itemize}
+
+\paragraph{复算命令。}
+在包含 Python 3.10+ 及支持 C++17 的 \texttt{clang++} 或 \texttt{g++}（使用 \texttt{\_\_builtin\_popcount} 与 \texttt{\_\_builtin\_ctzll}）的环境中，进入复算目录运行：
+\begin{lstlisting}[language=bash]
+python3.13 check.py --lower       # 验证 31 块下界与 310 个不同点对
+python3.13 check.py --classify    # 运行两套四度点全量搜索及六点布局覆盖核验
+python3.13 check.py --case 179    # 单独复算第 179 号六点布局（预期 106,442,862 节点）
+python3.13 check.py --jobs 4      # 4 并发运行全部复算并核对 216 条参考日志
+\end{lstlisting}
+注：\texttt{check.py} 需在未加 \texttt{-O} 优化开关下运行以保留 \texttt{assert} 断言。
+
+\section*{附录：复算包文件与 SHA-256 校验清单}
+
+\begin{table}[htbp]
+\centering
+\caption{自包含复算包全部 14 个文件的 SHA-256 校验摘要}
+\label{tab:sha256}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+文件名 & SHA-256 摘要 \\
+\midrule
+\texttt{check.py} & \texttt{5d64ffc38c7fa8d7d320966ba60d46ccee3d77d48aa91187b64fd8d4043c7bab} \\
+\texttt{exhaust.py} & \texttt{7ef49f3b92010ba307418f3036e3b6ec5d932384011c3f09f94bf6461015eb7d} \\
+\texttt{lower31.txt} & \texttt{3cb820fb6ee49e077a10a1de771dc2653a700c8b0727b679471e8918183cfd68} \\
+\texttt{ten.cpp} & \texttt{20ee28fb836bdb05ae82926105ee78efe8496794cc5705d34b072ff48940d7c6} \\
+\texttt{matching\_first.cpp} & \texttt{84e35a768c1707cae10c2ecf1af7666294f0a930ae94c0d98f003608d605ee68} \\
+\texttt{canonical.hpp} & \texttt{f6da2d8f8a37bd1baedf9450778f7b6aaaa2bd2a45f316f2a20087801917ed1e} \\
+\texttt{complete4.cpp} & \texttt{db47a4c07667e2075788f62f62a1a8c08b19ef50f3e33377a4e05196493d0420} \\
+\texttt{recheck.cpp} & \texttt{2100762a44dbb2f908ef5f07285a800bdd630894ddc098a0a2fbe4d1678fda78} \\
+\texttt{six.py} & \texttt{07281f30129458bd2e11e896deb23e06577d20973fd118187fb61fb6e65e0ee6} \\
+\texttt{cover\_check.py} & \texttt{cc0cfadfa9914d837b3cdbbc9b3dbbb06cf59e0b1c81c0b0593bda57d0d772ca} \\
+\texttt{complete5.cpp} & \texttt{7fd1ab5c8687d00e534bdef288a8dd0282e5f521d3a00008c226a7c02d21a22a} \\
+\texttt{six.txt} & \texttt{a49aed3ce701a442d29f6030de91a4ef5656767ec27d147e4356a7963726b4c1} \\
+\texttt{complete5.log} & \texttt{cf58db290958eccc2d125031bfb67990228ea701e72a1f8a4c78e7ef9fca50e6} \\
+\texttt{replay.log} & \texttt{b6c83569b382358712c0fc41b77fd71423e0c461f4e556db6d75c675f5ac0aff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+\bibitem{ACL2003}
+H. K. Aw, Y. M. Chee, and A. C. H. Ling,
+\textit{Six new constant weight binary codes},
+Ars Combinatoria \textbf{67} (2003), 313--318.
+
+\bibitem{BSSS1990}
+A. E. Brouwer, J. B. Shearer, N. J. A. Sloane, and W. D. Smith,
+\textit{A new table of constant weight codes},
+IEEE Transactions on Information Theory \textbf{36} (1990), 1334--1380.
+
+\bibitem{AVZ2000}
+E. Agrell, A. Vardy, and K. Zeger,
+\textit{Upper bounds for constant weight codes},
+IEEE Transactions on Information Theory \textbf{46} (2000), 2373--2395.
+
+\bibitem{BrouwerWeb}
+A. E. Brouwer,
+\textit{Bounds on $A(n,d,w)$}, online tables of binary constant-weight codes,
+\url{https://aeb.win.tue.nl/codes/Andw.html#d8} (checked December 10, 2026).
+
+\bibitem{SWY2007}
+D. R. Stinson, R. Wei, and J. Yin,
+\textit{Packings}, in \textit{Handbook of Combinatorial Designs}, 2nd ed.
+(C. J. Colbourn and J. H. Dinitz, eds.), CRC Press, 2007, pp.~550--556.
+\end{thebibliography}
+
+\end{document}
