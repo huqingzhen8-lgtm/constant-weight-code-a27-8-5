@@ -23,11 +23,11 @@ Computer-assisted proof, bilingual proof PDFs (Chinese & English), full mathemat
 
 | Path | Description |
 |---|---|
-| [`paper/A27_8_5_Paper.pdf`](paper/A27_8_5_Paper.pdf) | Full submission-ready English mathematical manuscript (14 pages), including Theorems 1.1, 6.1, 6.2, Corollary 1.2, and full soundness proofs |
+| [`paper/A27_8_5_Paper.pdf`](paper/A27_8_5_Paper.pdf) | Full submission-ready English mathematical manuscript (17 pages), including Theorems 1.1, 6.1, 6.2, Corollary 1.2, and full soundness proofs |
 | [`paper/A27_8_5_Paper.tex`](paper/A27_8_5_Paper.tex) | Portable LaTeX source for the paper (`tectonic` / `pdflatex`) |
 | [`paper/A27_8_5_Paper.md`](paper/A27_8_5_Paper.md) | Markdown text edition of the full mathematical paper |
-| [`proof/A27_8_5_Proof_ZH.pdf`](proof/A27_8_5_Proof_ZH.pdf) | 中文版完整证明文件（10 页，含下界构造、投影补全引理、两分支排除、完备性证明与复算指南） |
-| [`proof/A27_8_5_Proof_EN.pdf`](proof/A27_8_5_Proof_EN.pdf) | English Proof Document (10 pages, complete counterpart of the Chinese proof) |
+| [`proof/A27_8_5_Proof_ZH.pdf`](proof/A27_8_5_Proof_ZH.pdf) | 中文版完整证明文件（11 页，含下界构造、投影补全引理、两分支排除、完备性证明与复算指南） |
+| [`proof/A27_8_5_Proof_EN.pdf`](proof/A27_8_5_Proof_EN.pdf) | English Proof Document (11 pages, complete counterpart of the Chinese proof) |
 | [`proof/A27_8_5_Proof_ZH.tex`](proof/A27_8_5_Proof_ZH.tex) / [`A27_8_5_Proof_EN.tex`](proof/A27_8_5_Proof_EN.tex) | LaTeX sources for the Chinese (`xeCJK`) and English proof PDFs |
 | [`proof/27点五元组装填数为31-计算机辅助证明.md`](proof/27点五元组装填数为31-计算机辅助证明.md) | Original single-file Chinese Markdown proof with all 14 embedded verification files and SHA-256 extractor |
 | [`verification/`](verification/) | Self-contained 14-file C++17 + Python 3.10+ core suite (`check.py`, `complete4.cpp`, `recheck.cpp`, `complete5.cpp`, `six.py`, `cover_check.py`, etc.) + 6-file independent Branch B & CNF suite (`recheck5.cpp`, `recheck5_all.py`, `export_cnf.py`, logs) |

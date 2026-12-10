@@ -1,0 +1,28 @@
+{
+  "title": "Exact Determination of the Binary Constant-Weight Code Number A(27,8,5)=31",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Hu, Qingzhen"
+    }
+  ],
+  "description": "<p>We prove that no 2-(27,5,1) packing of size 32 exists, establishing <strong>A(27,8,5) = D(27,5,2) = 31</strong> and resolving the smallest open length (and sole unresolved entry for n &le; 28) in Brouwer's tables for A(n,8,5). As immediate corollaries via the Johnson shortening bound, we tighten Brouwer's upper bounds on A(28,8,6) from 149 to 144 and on A(29,8,7) from 617 to 596.</p><p>The proof combines degree-deficit counting (reducing |B|=32 to two branches: degree 4 on 10 non-neighbours or two points of degree 5 on 6 non-neighbours) with a general symmetry-free projection&ndash;completion equivalence. Both Branch A (66,254 canonical 10-point layouts; 1,221 terminal 16-set selections; 0 valid partitions) and Branch B (216 six-point layout classes covering all 16,085 labelled layouts) are independently cross-checked by dual C++17 / Python implementations (<code>complete5.cpp</code> across 1,545,363,867 nodes and independent second verifier <code>recheck5.cpp</code> across 2,088,803,376 Tier 1 nodes, 19,171,753 zero-symmetry Tier 2 nodes on all 58 k &ge; 3 classes, 2,000/2,000 differential 5-colouring checks, and a 13-node 31-block positive-control recovery test), alongside a symmetry-free DIMACS CNF exporter (<code>export_cnf.py</code>) and independent structural obstructions (trivial automorphism group and sharp 318-pair bound near AG(2,5)).</p>",
+  "keywords": [
+    "constant-weight codes",
+    "packing designs",
+    "A(27,8,5)",
+    "D(27,5,2)",
+    "Johnson bound",
+    "computer-assisted proof",
+    "combinatorial designs"
+  ],
+  "license": "MIT",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/huqingzhen8-lgtm/constant-weight-code-a27-8-5",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ]
+}
