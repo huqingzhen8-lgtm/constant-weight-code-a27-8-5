@@ -90,7 +90,11 @@ A(28,8,6)\le\left\lfloor\frac{28}{6}A(27,8,5)\right\rfloor=\left\lfloor\frac{28\
 \end{corollary}
 \end{thmbox}
 
-\noindent 本文给出完整且可逐类复算的计算机辅助证明文件（附完整源码、下界构造与逐类复算数据说明），计算部分全部为有限情形的确定性无浮点穷举，目前尚待独立同行复核。
+\noindent 本文给出完整且可逐类复算的计算机辅助证明文件，附完整源码、下界构造、独立双实现复算程序与逐类日志，公开托管于：
+\begin{center}
+\url{https://github.com/huqingzhen8-lgtm/constant-weight-code-a27-8-5}
+\end{center}
+计算部分全部为有限情形的确定性无浮点整数与位运算穷举。
 
 \section{问题、下界与证明路线}
 
@@ -189,13 +193,13 @@ $S$ 是 $x$ 的全部搭档，$H$ 是从未与 $x$ 同块的点。于是 $|S|=4r
 \end{proof}
 
 \begin{lemma}[两个必需的计数条件]\label{lem:counts}
-由引理~\ref{lem:completion} 第 1 条，和式 $t_s=\sum_{i\in P_s}h_i$ 恰为 $s$ 遇到的不同 $H$ 点数。对于六度点 $s\in S$，它在剩余五行中共遇见 $20$ 个不同搭档，其中至多 $4r-4$ 个来自其他 $r-1$ 个初始四元组，故
+设 $\{P_s:s\in S\}$ 满足引理~\ref{lem:completion} 的全部条件 1--3（即构成一个合法的 $32$ 块补全）。由条件 1，和式 $t_s=\sum_{i\in P_s}h_i$ 恰为 $s$ 遇到的不同 $H$ 点数。由条件 1--3，对于六度点 $s\in S$，它在剩余五行中共遇见 $20$ 个不同搭档，其中至多 $4r-4$ 个来自其他 $r-1$ 个初始四元组，故
 \[
 t_s\ge 20-(4r-4)=24-4r.
 \]
 这在分支 A 中给出 $t_s\ge 8$，在分支 B 中给出 $t_s\ge 4$；若在分支 B 中另一个五度点位于 $S$，它只选四行，允许 $t_s\ge 0$。
 
-进一步，对每个 $z\in H$，它在剩余行中还缺失的 $S$-搭档数目（即漏掉 $z$ 的 $S$ 点个数）必恰为
+进一步，由条件 1--2，对每个 $z\in H$，它在剩余行中还缺失的 $S$-搭档数目（即漏掉 $z$ 的 $S$ 点个数）必恰为
 \[
 L_z=4r-\sum_{i:z\in R_i}(5-h_i).
 \]
@@ -329,7 +333,14 @@ $5$ & $3{,}283$ & --- \\
 \end{tabular}
 \end{table}
 
-共计 \textbf{1,545,363,867} 个主搜索节点，全部无解，且部分分组剪枝在进入第 $20$ 层前已筛去所有冲突分支（故末端 \texttt{colour} 调用次数为 $0$）。由引理~\ref{lem:completion}，\textbf{分支 B 也不可能成立}。结合表~\ref{tab:acl31} 的 $31$ 块构造，主定理证毕。
+共计 \textbf{1,545,363,867} 个主搜索节点，全部无解，且部分分组剪枝在进入第 $20$ 层前已筛去所有冲突分支（故末端 \texttt{colour} 调用次数为 $0$）。
+
+为消除单一程序的信任瓶颈，独立重写的第二套 C++17 复算程序 \texttt{recheck5.cpp} 对全部 $216$ 类进行了双层交叉验证（候选集合数目 $216/216$ 完全一致；\texttt{recheck5 --selftest lower31.txt} 通过 $2{,}000/2{,}000$ 次差分五色划分测试及 $13$ 节点 $31$ 块正例恢复测试）：
+\begin{itemize}
+\item \textbf{第一层（全量 216 类，\texttt{--max-sym-depth 5}）：} 不硬编码 \texttt{depth=0} 支点，改用有理数比率支点与独立顺序五色判定 \texttt{assign\_class}，共遍历 \textbf{2,088,803,376} 个节点（不同块 $1{,}123{,}420{,}335$、同块 $965{,}383{,}041$），全部排除且 $0$ 幸存（\texttt{recheck5.log}）；
+\item \textbf{第二层（全部 58 个 $k\ge 3$ 类，\texttt{--max-sym-depth 0}）：} 完全关闭 $H$ 自同构对称破缺后遍历 \textbf{19,171,753} 个节点，依然全部排除（\texttt{recheck5\_nosym\_k3.log}）。
+\end{itemize}
+此外，\texttt{export\_cnf.py} 可将任意分支~B 布局导出为零对称破缺的纯 DIMACS CNF 公式供外部 SAT/DRAT 求解器核验。由引理~\ref{lem:completion}，\textbf{分支 B 也不可能成立}。结合表~\ref{tab:acl31} 的 $31$ 块构造，主定理证毕。
 
 \section{枚举和剪枝为何不漏解}\label{sec:soundness}
 
@@ -374,14 +385,15 @@ Search(selected, remaining_need, candidates):
 \end{proposition}
 
 \begin{proof}
-假设存在完整解。在所有完整解按第 $5.2$ 节无剪枝分支得到的路径中，取每一步所选候选的行集合掩码按（逐层字典序、掩码低位优先）极小的一条路径 $\Pi=(P_0,P_1,\dots,P_{19})$。设某一步 $d$ 上 $P_d$ 未通过上述两条规则之一，即存在允许的行置换 $\sigma$（满足两行历史相同或由 $H$-自同构诱导）固定前 $d$ 个已选集合 $P_0,\dots,P_{d-1}$ 以及前 $d$ 步使用过的所有支点，且 $\sigma(P_d)$ 严格先于 $P_d$。
+假设存在完整解。先忽略对称性剪枝，任一完整解 $\mathcal{S}$ 均对应一条合法搜索路径：在每一步 $t$，选入 $\mathcal{S}$ 中命中当前支点且在 \texttt{slots} 中下标最小的集合。验证以下三项关键性质：
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{候选顺序与基数保持。} \texttt{complete5.cpp} 的 \texttt{build()} 先生成全部 $4$ 行候选、再生成全部 $5$ 行候选，且同一基数内按行号严格递增序列生成，故同基数候选在 \texttt{slots} 中的下标顺序严格等价于行掩码的最低不同位字典序（\texttt{((A\^{}B)\&-(A\^{}B))\&A != 0}），与 \texttt{dfs} 位集合扫描顺序及 \texttt{earlier}、\texttt{representative} 中的掩码比较完全一致。任意行双射 $\sigma$ 均保持 $4$ 行集与 $5$ 行集各自封闭（即保持 \texttt{special} 约束）。
+\item \textbf{约束与三类支点不变性。} \texttt{dfs} 中仅有三类支点：行支点（$p<27$）、$H$ 漏配需求支点（$27\le p\le 32$）以及特殊 $4$ 行支点（$p=33$）。任何允许置换 $\sigma$ 在第 $d$ 步均保持 $H$ 投影多重集（$h_{\sigma(i)}=h_i$）与已选集合 $P_0,\dots,P_{d-1}$（作为集合整体不变）。对于规则 1（\texttt{earlier}），$\sigma$ 仅交换两个未作支点、$H$ 投影相同且此前出现历史相同的行，故全部行支点、每个 $z\in H$ 的 $H$ 覆盖与 $L_z$、以及 \texttt{special} 基数均完全不变；对于规则 2（\texttt{stabilizer}+\texttt{representative}），其仅在 \texttt{!(frozen >> 30)}（即第 $0\dots d$ 步均未选用 $H$ 漏配需求支点 $27\le p\le 32$）时启用，且诱导的行置换固定全部已用和当前行支点（$p<27$）并保持 \texttt{special}（$p=33$）。故两种规则下 $\sigma$ 均固定第 $d$ 步支点及此前所有支点约束。
+\item \textbf{前缀确定性与兄弟剪枝安全性。} 在所有无剪枝解路径中，取所选 \texttt{slots} 下标序列字典序最小的一条 $\Pi=(P_0,\dots,P_{19})$。反设在最早某步 $d$ 上 $P_d$ 被规则 1 或规则 2 拒绝，即存在允许的行置换 $\sigma$ 将 $P_d$ 映为 $\sigma(P_d)$ 且 $\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_d)$。将 $\sigma$ 作用于 $\Pi$ 对应的完整解得另一合法解 $\mathcal{S}'=\sigma(\mathcal{S})$，其含 $P_0,\dots,P_{d-1}$ 与 $\sigma(P_d)$，对应的无剪枝路径记为 $\Pi'=(P'_0,\dots,P'_{19})$。
 
-将 $\sigma$ 作用于该完整解，仍得到一个合法完整解 $\mathcal{S}'$。检查 $\mathcal{S}'$ 在第 $5.2$ 节支点规则下走出的路径 $\Pi'$：
-\begin{itemize}
-\item 若在某一步 $t<d$，新解 $\mathcal{S}'$ 中命中该步支点的最小候选严格小于原路径的 $P_t$，则 $\Pi'$ 在第 $t$ 步已严格小于 $\Pi$；
-\item 否则前 $d$ 步的支点与所选候选均与 $\Pi$ 完全一致，从而第 $d$ 步的支点也仍保持（因 $\sigma$ 固定至第 $d$ 步的所有行支点，并在第二种规则中要求未使用漏配需求支点），故 $\sigma(P_d)$ 命中第 $d$ 步支点且严格小于 $P_d$，于是 $\Pi'$ 在第 $d$ 步严格小于 $\Pi$。
-\end{itemize}
-两种情形均与 $\Pi$ 的字典序极小性矛盾。故路径 $\Pi$ 必能通过全部剪枝。
+由对步数 $t\le d$ 的归纳可知：只要共享前缀 $P'_0=P_0,\dots,P'_{t-1}=P_{t-1}$，无剪枝搜索状态 $(\texttt{active}_t,\texttt{need}_t,\texttt{cont}_t)$ 即由前缀及支点选择确定性地唯一决定，故 $\texttt{pivot}_t$ 在 $\Pi$ 与 $\Pi'$ 中完全一致。若在某个最早步 $t<d$ 上 $\Pi'$ 偏离 $\Pi$，则因 $P_t\in\mathcal{S}'$ 仍留在 $\texttt{active}_t$ 中并命中 $\texttt{pivot}_t$，必有 $\mathrm{idx}(P'_t)<\mathrm{idx}(P_t)$，使 $\Pi'$ 在第 $t$ 步已严格小于 $\Pi$；否则前 $d$ 步完全重合，第 $d$ 步的 $\texttt{active}_d$ 与 $\texttt{pivot}_d$ 也完全相同。若 $\sigma(P_d)$ 曾在更早的某步 $t<d$ 被兄弟分支删去，则必满足 $\sigma(P_d)$ 命中 $\texttt{pivot}_t$ 且 $\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_t)$，但这会推出 $\sigma(P_d)\in\mathcal{S}'$ 在第 $t<d$ 步即可胜过 $P_t$，与重合矛盾；因此 $\sigma(P_d)\in\texttt{active}_d$ 并命中由 (ii) 固定的 $\texttt{pivot}_d$，于是 $\mathrm{idx}(P'_d)\le\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_d)$，$\Pi'$ 在第 $d$ 步严格小于 $\Pi$。
+\end{enumerate}
+两种情形均与 $\Pi$ 的极小性矛盾，故 $\Pi$ 必通过全部剪枝。
 \end{proof}
 
 \section{结论、可信边界与复算方式}
@@ -393,19 +405,22 @@ Search(selected, remaining_need, candidates):
 \begin{itemize}
 \item 下界 $31$ 块及 $310$ 个不交点对由 \texttt{check.py --lower} 直接验证；
 \item 分支 A（四度点）拥有两套独立布局生成器（\texttt{ten.cpp} 与 \texttt{matching\_first.cpp}）以及两套独立补全搜索实现（\texttt{complete4.cpp} 与 \texttt{recheck.cpp}），两者均得到 $66{,}254$ 个代表、$1{,}221$ 个末端候选、$0$ 个可行分组；
-\item 分支 B（五度点）的六点布局分类（$216$ 类）已由独立带标号边划分程序 \texttt{cover\_check.py} 核验（$9{,}403+6{,}682=16{,}085$ 个带标号布局）；核心 $216$ 类搜索（共 $1{,}545{,}363{,}867$ 个节点）由无跨类依赖的 \texttt{complete5.cpp} 在干净目录中全量复算并逐行匹配参考日志 \texttt{complete5.log}。需要诚实指出，\texttt{complete5.cpp} 目前为单一 C++17 实现，尚待独立第三方双实现或形式化验证（如 Lean 4 / Coq）进一步复核。
+\item 分支 B（五度点）的六点布局分类（$216$ 类）已由独立带标号边划分程序 \texttt{cover\_check.py} 核验（$9{,}403+6{,}682=16{,}085$ 个带标号布局）；核心 $216$ 类搜索已由两套独立 C++17 实现交叉复算：\texttt{complete5.cpp} 遍历 $1{,}545{,}363{,}867$ 个节点并逐行匹配 \texttt{complete5.log}，独立重写的 \texttt{recheck5.cpp} 完成 $2{,}088{,}803{,}376$ 个第一层全量节点与 $19{,}171{,}753$ 个第二层零 $H$ 对称破缺（$k\ge 3$ 全部 $58$ 类）节点，同时通过 $2{,}000/2{,}000$ 五色差分核验与 $31$ 块下界正例恢复自检；\texttt{export\_cnf.py} 可进一步导出无对称破缺的纯 DIMACS CNF 供外部 SAT/DRAT 核验。开源仓库见 \url{https://github.com/huqingzhen8-lgtm/constant-weight-code-a27-8-5}。需要诚实指出，两套分支~B 求解器均基于引理~\ref{lem:completion} 的规约逻辑编写，第三方代码审查、外部 SAT/DRAT 证书或 Lean~4 / Coq 形式化验证仍具有重要参考价值。
 \end{itemize}
 
 \paragraph{复算命令。}
 在包含 Python 3.10+ 及支持 C++17 的 \texttt{clang++} 或 \texttt{g++}（使用 \texttt{\_\_builtin\_popcount} 与 \texttt{\_\_builtin\_ctzll}）的环境中，进入复算目录运行：
 \begin{lstlisting}[language=bash]
-python3.13 check.py --lower       # 验证 31 块下界与 310 个不同点对
-python3.13 check.py --classify    # 运行两套四度点全量搜索及六点布局覆盖核验
-python3.13 check.py --case 179    # 单独复算第 179 号六点布局（预期 106,442,862 节点）
-python3.13 check.py --jobs 4      # 4 并发运行全部复算并核对 216 条参考日志
+python3.13 check.py --lower          # 验证 31 块下界与 310 个不同点对
+python3.13 check.py --classify       # 运行两套四度点全量搜索及六点布局覆盖核验
+python3.13 check.py --case 179       # 单独复算第 179 号（106,442,862 节点）
+python3.13 check.py --jobs 4         # 4 并发运行 complete5 并核对 216 条参考日志
+python3.13 recheck5_all.py --jobs 8  # 运行 recheck5 自检、零对称与全量第一层
+python3.13 export_cnf.py 176 -o case176.cnf  # 导出无对称破缺 DIMACS CNF 公式
 \end{lstlisting}
 注：\texttt{check.py} 需在未加 \texttt{-O} 优化开关下运行以保留 \texttt{assert} 断言。
 
+\clearpage
 \section*{附录：复算包文件与 SHA-256 校验清单}
 
 \begin{table}[htbp]
@@ -431,6 +446,25 @@ python3.13 check.py --jobs 4      # 4 并发运行全部复算并核对 216 条�
 \texttt{six.txt} & \texttt{a49aed3ce701a442d29f6030de91a4ef5656767ec27d147e4356a7963726b4c1} \\
 \texttt{complete5.log} & \texttt{cf58db290958eccc2d125031bfb67990228ea701e72a1f8a4c78e7ef9fca50e6} \\
 \texttt{replay.log} & \texttt{b6c83569b382358712c0fc41b77fd71423e0c461f4e556db6d75c675f5ac0aff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{分支 B 独立交叉验证与 SAT 导出补充文件的 SHA-256 校验摘要}
+\label{tab:sha256_supp}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+文件名 & SHA-256 摘要 \\
+\midrule
+\texttt{recheck5.cpp} & \texttt{b17dcbc4a5b5461a4370f61eec71cd1385c04db0da8f8aa5c8a18d17bbd8d0ef} \\
+\texttt{recheck5\_all.py} & \texttt{3cc7faa9897a65d19ad8778cdd97a4c0ead846b2a51cc13619cd7b1623b89700} \\
+\texttt{recheck5.log} & \texttt{bbeb91ebafa96f877d4e192e21c07929da8321b2febe2046fc970a71f6ab0f69} \\
+\texttt{recheck5\_nosym\_k3.log} & \texttt{d95c5c213d432ec91b924f5d9a13a3ba3a04b07fe7d87a32f942abaef974fb63} \\
+\texttt{recheck5\_selftest.log} & \texttt{ca3647318533b552a4df72b4fb3e5e53e0f692d97755e65a3e0b46732a2ea126} \\
+\texttt{export\_cnf.py} & \texttt{a76bbf022037988b950a4416548b6aa9f2a1e3e116d8e514f9072240566742f2} \\
 \bottomrule
 \end{tabular}
 \end{table}

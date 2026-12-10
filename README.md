@@ -30,7 +30,7 @@ Computer-assisted proof, bilingual proof PDFs (Chinese & English), full mathemat
 | [`proof/A27_8_5_Proof_EN.pdf`](proof/A27_8_5_Proof_EN.pdf) | English Proof Document (10 pages, complete counterpart of the Chinese proof) |
 | [`proof/A27_8_5_Proof_ZH.tex`](proof/A27_8_5_Proof_ZH.tex) / [`A27_8_5_Proof_EN.tex`](proof/A27_8_5_Proof_EN.tex) | LaTeX sources for the Chinese (`xeCJK`) and English proof PDFs |
 | [`proof/27点五元组装填数为31-计算机辅助证明.md`](proof/27点五元组装填数为31-计算机辅助证明.md) | Original single-file Chinese Markdown proof with all 14 embedded verification files and SHA-256 extractor |
-| [`verification/`](verification/) | Self-contained 14-file C++17 + Python 3.10+ verification suite (`check.py`, `complete4.cpp`, `recheck.cpp`, `complete5.cpp`, `six.py`, `cover_check.py`, etc.) and archived zip |
+| [`verification/`](verification/) | Self-contained 14-file C++17 + Python 3.10+ core suite (`check.py`, `complete4.cpp`, `recheck.cpp`, `complete5.cpp`, `six.py`, `cover_check.py`, etc.) + 6-file independent Branch B & CNF suite (`recheck5.cpp`, `recheck5_all.py`, `export_cnf.py`, logs) |
 | [`research_archive/`](research_archive/) | Exploratory research logs and scripts (trivial automorphism group proof, `AG(2,5)` pair-coverage bound `318`, overlap exclusions, local search) |
 
 ---
@@ -42,9 +42,10 @@ Computer-assisted proof, bilingual proof PDFs (Chinese & English), full mathemat
 | Lower bound ($A \ge 31$) | 31 codewords | Direct pair uniqueness check (`check.py --lower`) | **310** distinct pairs |
 | Branch A ($d(x)=4$, $|H|=10$) | 66,254 canonical layouts | Dual generators (`ten.cpp`, `matching_first.cpp`) & dual solvers (`complete4.cpp`, `recheck.cpp`) | **1,221** terminal selections, **0** $4+4+4+4$ partitions |
 | Branch B classification ($d(x)=5$, $|H|=6$) | 216 orbits ($177 + 39$) | `six.py` verified against full $K_6$ edge-partition (`cover_check.py`) | **16,085** labelled layouts ($9{,}403 + 6{,}682$) |
-| Branch B search | All 216 layouts | `complete5.cpp` (single C++17 implementation; matches `complete5.log` bit-for-bit) | **1,545,363,867** search nodes, **0** survivors |
+| Branch B search | All 216 layouts | `complete5.cpp` (matches `complete5.log` bit-for-bit) **&** independent second solver `recheck5.cpp` (`recheck5.log`) + zero-symmetry Tier 2 on all 58 $k\ge 3$ cases (`recheck5_nosym_k3.log`) | **1,545,363,867** nodes (`complete5`) / **2,088,803,376** nodes (`recheck5` Tier 1) / **19,171,753** nodes (`recheck5` Tier 2, `sym=0`), **0** survivors |
+| Branch B solver sanity & SAT export | Self-test + CNF bridge | `recheck5 --selftest lower31.txt` (differential 5-colouring + positive-control 31-block recovery) & `export_cnf.py` (symmetry-free DIMACS CNF) | **2,000/2,000** colouring matches; valid **31-block** recovery in **13** nodes; pure CNF exported (e.g. Case 176: 568,657 vars, 1,237,069 clauses) |
 
-> **Trust Boundary:** The lower bound, Branch A (both enumeration and completion), and Branch B's 6-point classification are each verified by two independent implementations. The exhaustive 1.545B-node Branch B search (`complete5.cpp`) currently relies on a single C++17 implementation (whose pruning and dynamic symmetry breaking are proved in the manuscript) and awaits independent third-party re-implementation or formal verification.
+> **Trust Boundary:** Every mathematical and computational stage now has dual independent C++/Python implementations: lower bound (`check.py --lower`), Branch A (`ten.cpp` vs `matching_first.cpp`; `complete4.cpp` vs `recheck.cpp`), Branch B classification (`six.py` vs `cover_check.py`), and Branch B exhaustive search (`complete5.cpp` vs `recheck5.cpp`, plus zero-symmetry exhaustion on all $k\ge 3$ cases and a positive-control 31-block recovery self-test). Both Branch B solvers are author-written C++17 implementations sharing Lemma 2.2's reduction, so external SAT/DRAT certification (via `export_cnf.py`) or formalization in Lean 4 / Coq remains welcome.
 
 ---
 
@@ -58,7 +59,9 @@ python3.13 check.py --lower       # Verify 31-block code and 310 distinct pairs 
 python3.13 check.py --classify    # Run both Branch A solvers + Branch B cover check (~20s)
 python3.13 check.py --case 174    # Fast single Branch B case (3,280 nodes, < 1s)
 python3.13 check.py --case 179    # Largest single Branch B case (106,442,862 nodes)
-python3.13 check.py --jobs 4      # Full parallel replay of all 216 Branch B cases
+python3.13 check.py --jobs 4      # Full parallel replay of all 216 Branch B cases (complete5.cpp)
+python3.13 recheck5_all.py --jobs 8  # Compile & run recheck5 --selftest + Tier 2 (k>=3, sym=0) + Tier 1 (all 216)
+python3.13 export_cnf.py 176 -o case176.cnf  # Export symmetry-free DIMACS CNF for external SAT/DRAT
 ```
 
 ---
@@ -81,6 +84,17 @@ python3.13 check.py --jobs 4      # Full parallel replay of all 216 Branch B cas
 | `six.txt` | `a49aed3ce701a442d29f6030de91a4ef5656767ec27d147e4356a7963726b4c1` |
 | `complete5.log` | `cf58db290958eccc2d125031bfb67990228ea701e72a1f8a4c78e7ef9fca50e6` |
 | `replay.log` | `b6c83569b382358712c0fc41b77fd71423e0c461f4e556db6d75c675f5ac0aff` |
+
+### Supplementary Independent Branch B & SAT-Export Files (`verification/`)
+
+| File | SHA-256 |
+|---|---|
+| `recheck5.cpp` | `b17dcbc4a5b5461a4370f61eec71cd1385c04db0da8f8aa5c8a18d17bbd8d0ef` |
+| `recheck5_all.py` | `3cc7faa9897a65d19ad8778cdd97a4c0ead846b2a51cc13619cd7b1623b89700` |
+| `recheck5.log` | `bbeb91ebafa96f877d4e192e21c07929da8321b2febe2046fc970a71f6ab0f69` |
+| `recheck5_nosym_k3.log` | `d95c5c213d432ec91b924f5d9a13a3ba3a04b07fe7d87a32f942abaef974fb63` |
+| `recheck5_selftest.log` | `ca3647318533b552a4df72b4fb3e5e53e0f692d97755e65a3e0b46732a2ea126` |
+| `export_cnf.py` | `a76bbf022037988b950a4416548b6aa9f2a1e3e116d8e514f9072240566742f2` |
 
 ## License
 

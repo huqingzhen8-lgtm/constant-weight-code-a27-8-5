@@ -79,7 +79,7 @@ tightening the current entry $132\text{--}149$ in Brouwer's table to $132\text{-
 \end{corollary}
 \end{thmbox}
 
-\noindent This document presents a reproducible, zero-floating-point computer-assisted proof of $A(27,8,5)=31$, accompanied by the complete C++17 and Python verification suite, the lower-bound construction, and per-class search logs. The computational component consists of finite deterministic enumerations and awaits independent peer replication.
+\noindent This document presents a reproducible, zero-floating-point computer-assisted proof of $A(27,8,5)=31$, accompanied by the complete C++17 and Python verification suite, independent second Branch~B verifier, lower-bound construction, and per-class search logs archived at \url{https://github.com/huqingzhen8-lgtm/constant-weight-code-a27-8-5}.
 
 \section{Problem, Lower Bound, and Proof Outline}
 
@@ -178,13 +178,13 @@ Sufficiency. Insert each $s\in S$ into the rows indexed by $P_s$, and for each o
 \end{proof}
 
 \begin{lemma}[Necessary Counting Conditions]\label{lem:counts}
-By Lemma~\ref{lem:completion}(1), $t_s=\sum_{i\in P_s}h_i$ equals the exact number of distinct points of $H$ met by $s$. Any degree-$6$ point $s\in S$ meets $20$ distinct neighbours across its $5$ remaining rows, of which at most $4r-4$ can come from the other $r-1$ initial quadruples; hence
+Suppose $\{P_s:s\in S\}$ satisfies Conditions~(1)--(3) of Lemma~\ref{lem:completion} (i.e., forms a valid $32$-block completion). By Condition~(1), $t_s=\sum_{i\in P_s}h_i$ equals the exact number of distinct points of $H$ met by $s$. By Conditions~(1)--(3), any degree-$6$ point $s\in S$ meets $20$ distinct neighbours across its $5$ remaining rows, of which at most $4r-4$ can come from the other $r-1$ initial quadruples; hence
 \[
 t_s\ge 20-(4r-4)=24-4r.
 \]
 This yields $t_s\ge 8$ in Branch~A ($r=4$) and $t_s\ge 4$ in Branch~B ($r=5$). If the second degree-$5$ point lies in $S$ in Branch~B, it chooses $4$ rows and allows $t_s\ge 0$.
 
-Moreover, for each $z\in H$, the number of points in $S$ that never meet $z$ is exactly
+Moreover, by Conditions~(1)--(2), for each $z\in H$ the number of points in $S$ that never meet $z$ is exactly
 \[
 L_z=4r-\sum_{i:z\in R_i}(5-h_i).
 \]
@@ -318,7 +318,9 @@ $5$ & $3{,}283$ & --- \\
 \end{tabular}
 \end{table}
 
-Across all \textbf{1,545,363,867} search nodes, no branch survives (and partial-partition pruning eliminates all conflicting branches prior to depth $20$, leaving $0$ terminal \texttt{colour} calls). By Lemma~\ref{lem:completion}, \textbf{Branch B is impossible}. Combined with Table~\ref{tab:acl31}, this completes the proof of the Main Theorem.
+Across all \textbf{1,545,363,867} search nodes, no branch survives (and partial-partition pruning eliminates all conflicting branches prior to depth $20$, leaving $0$ terminal \texttt{colour} calls).
+
+To provide an independent second implementation, \texttt{recheck5.cpp} re-implements Branch~B search from scratch with exact rational ratio pivoting, independent stabilizer tracking (disabling Rule~2 upon any $H$-miss-demand pivot), and an independent sequential $5$-colouring routine (\texttt{assign\_class}). It matches \texttt{complete5.cpp}'s candidate counts in $216/216$ cases, passes \texttt{recheck5 --selftest lower31.txt} ($2{,}000/2{,}000$ differential $5$-colouring checks and $13$-node recovery of a valid $31$-block packing from $8$ pre-seeded $S$-points), excludes all $216$ layouts in Tier~1 (\texttt{--max-sym-depth 5}) across \textbf{2,088,803,376} nodes ($1{,}123{,}420{,}335$ non-adjacent, $965{,}383{,}041$ adjacent; \texttt{recheck5.log}), and excludes all $58$ layouts with $k\ge 3$ in Tier~2 (\texttt{--max-sym-depth 0}, zero $H$-automorphism pruning) across \textbf{19,171,753} nodes (\texttt{recheck5\_nosym\_k3.log}). Moreover, \texttt{export\_cnf.py} exports any Branch~B case to symmetry-free DIMACS CNF for external SAT/DRAT verification. By Lemma~\ref{lem:completion}, \textbf{Branch B is impossible}. Combined with Table~\ref{tab:acl31}, this completes the proof of the Main Theorem.
 
 \section{Soundness of Enumeration and Pruning}\label{sec:soundness}
 
@@ -363,14 +365,15 @@ If a six-point layout admits a valid completion, the pruned search in \texttt{co
 \end{proposition}
 
 \begin{proof}
-Suppose a valid completion exists. Among all valid search paths produced by the unpruned branching of Section~5.2, choose one $\Pi=(P_0,P_1,\dots,P_{19})$ whose sequence of selected row masks is lexicographically minimal (comparing masks by lowest differing bit). Suppose at some step $d$, $P_d$ is rejected by one of the two rules above. Then there exists an admissible row permutation $\sigma$ fixing $P_0,\dots,P_{d-1}$ and all row pivots used up to step $d$ (with no miss-demand pivot used in Rule~2) such that $\sigma(P_d)$ precedes $P_d$.
+Suppose a valid completion exists. Without symmetry pruning, every completion $\mathcal{S}$ traces a valid unpruned search path selecting at each step $t$ the candidate $P\in\mathcal{S}$ hitting the step-$t$ pivot with smallest index in \texttt{slots}. Let us verify three structural properties:
+\begin{enumerate}[label=(\roman*)]
+\item \textbf{Candidate ordering and cardinality preservation.} In \texttt{complete5.cpp}, \texttt{build()} inserts all $4$-row candidates before $5$-row candidates in strictly increasing row-index order ($0\le i_1<\dots<i_k<27$). Hence among equal-cardinality masks, \texttt{slots}-index order coincides with lowest-differing-bit lexicographical order (\texttt{((A\^{}B)\&-(A\^{}B))\&A != 0}), matching the \texttt{active} bitset scan in \texttt{dfs} and the checks in \texttt{earlier} and \texttt{representative}. Any admissible row bijection $\sigma$ preserves $4$-row and $5$-row cardinalities (\texttt{special}).
+\item \textbf{Constraint and pivot preservation.} There are three pivot types in \texttt{dfs}: row pivots ($p<27$), $H$-miss-demand pivots ($27\le p\le 32$), and the special $4$-row pivot ($p=33$). Any admissible permutation $\sigma$ at step $d$ preserves $H$-intersections ($h_{\sigma(i)}=h_i$) and preserves $P_0,\dots,P_{d-1}$ as sets. In Rule~1 (\texttt{earlier}), $\sigma$ swaps only unpivoted rows with identical $H$-mask and prior incidence history, preserving all row pivots, all $L_z$, and \texttt{special}. In Rule~2 (\texttt{stabilizer} $+$ \texttt{representative}), Rule~2 runs only when \texttt{!(frozen >> 30)} (no $H$-miss-demand pivot at steps $0,\dots,d$), fixing every past and current row pivot ($p<27$) and preserving \texttt{special} ($p=33$). Thus $\sigma$ fixes the step-$d$ pivot and all prior pivots.
+\item \textbf{Prefix determinism and sibling-deletion safety.} Among unpruned solution paths, choose $\Pi=(P_0,\dots,P_{19})$ with lexicographically minimal \texttt{slots}-index sequence. Assume for contradiction that at a first depth $d$, $P_d$ is rejected by Rule~1 or Rule~2 via an admissible $\sigma$ with $\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_d)$. Applying $\sigma$ to the full solution gives a valid completion $\mathcal{S}'=\sigma(\mathcal{S})$ containing $P_0,\dots,P_{d-1}$ and $\sigma(P_d)$, with unpruned path $\Pi'=(P'_0,\dots,P'_{19})$.
 
-Applying $\sigma$ to the full solution produces another valid completion $\mathcal{S}'$. Consider its unpruned search path $\Pi'$:
-\begin{itemize}
-\item if at some earlier step $t<d$, $\mathcal{S}'$ offers a candidate hitting the step-$t$ pivot strictly earlier than $P_t$, then $\Pi'$ is already lexicographically smaller than $\Pi$ at step $t$;
-\item otherwise the first $d$ steps match $\Pi$ identically, so the pivot at step $d$ is preserved (being fixed by $\sigma$), and $\sigma(P_d)$ hits that pivot while preceding $P_d$, making $\Pi'$ strictly smaller than $\Pi$ at step $d$.
-\end{itemize}
-Both cases contradict the minimality of $\Pi$. Thus $\Pi$ passes all pruning checks.
+By induction on $t\le d$, whenever $P'_0=P_0,\dots,P'_{t-1}=P_{t-1}$, the unpruned state $(\texttt{active}_t,\texttt{need}_t,\texttt{cont}_t)$ and $\texttt{pivot}_t$ are identical in $\Pi$ and $\Pi'$. If $\Pi'$ first differs at some $t<d$, then $P_t\in\mathcal{S}'\cap\texttt{active}_t$ hits $\texttt{pivot}_t$, forcing $\mathrm{idx}(P'_t)<\mathrm{idx}(P_t)$ and $\Pi'<\Pi$ at step $t$. Otherwise $\Pi$ and $\Pi'$ share the prefix up to $d$, so $\texttt{active}_d$ and $\texttt{pivot}_d$ coincide. Moreover $\sigma(P_d)$ could not have been deleted by sibling pruning at any step $t<d$ (else $\sigma(P_d)\in\mathcal{S}'$ would hit $\texttt{pivot}_t$ with $\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_t)$, contradicting $P'_t=P_t$). Hence $\sigma(P_d)\in\texttt{active}_d$ hits $\texttt{pivot}_d$, forcing $\mathrm{idx}(P'_d)\le\mathrm{idx}(\sigma(P_d))<\mathrm{idx}(P_d)$ and $\Pi'<\Pi$ at step $d$.
+\end{enumerate}
+Both cases contradict the minimality of $\Pi$, so $\Pi$ survives every pruning check.
 \end{proof}
 
 \section{Conclusion, Verification Scope, and Reproducibility}
@@ -382,19 +385,22 @@ All computations use exact integer and bitset arithmetic with zero floating-poin
 \begin{itemize}
 \item The $31$-block lower bound ($310$ distinct pairs) is directly checked by \texttt{check.py --lower}.
 \item Branch~A has two independent layout generators (\texttt{ten.cpp}, \texttt{matching\_first.cpp}) and two independent completion solvers (\texttt{complete4.cpp}, \texttt{recheck.cpp}), both confirming $66{,}254$ patterns, $1{,}221$ terminal selections, and $0$ valid partitions.
-\item Branch~B's $216$-class layout classification is independently verified against all $16{,}085$ labelled layouts by \texttt{cover\_check.py}. The $216$-case exhaustive search ($1{,}545{,}363{,}867$ nodes) is implemented by \texttt{complete5.cpp} and replayed bit-for-bit against \texttt{complete5.log} in a clean temporary directory. Because \texttt{complete5.cpp} is currently a single C++17 implementation, independent re-implementation or formal proof checking remains a valuable next step.
+\item Branch~B's $216$-class layout classification is independently verified against all $16{,}085$ labelled layouts by \texttt{cover\_check.py}. All $216$ exhaustive searches are confirmed by two independent C++17 implementations: \texttt{complete5.cpp} ($1{,}545{,}363{,}867$ nodes, replayed bit-for-bit against \texttt{complete5.log}) and the independent solver \texttt{recheck5.cpp} ($2{,}088{,}803{,}376$ Tier~1 nodes across all $216$ cases, $19{,}171{,}753$ zero-symmetry Tier~2 nodes across all $58$ cases with $k\ge 3$, $2{,}000/2{,}000$ differential $5$-colouring checks, and $13$-node positive-control $31$-block recovery). Additionally, \texttt{export\_cnf.py} produces pure symmetry-free DIMACS CNF formulas. All files are publicly archived at \url{https://github.com/huqingzhen8-lgtm/constant-weight-code-a27-8-5}. Because both Branch~B solvers are author-written C++17 programs sharing Lemma~\ref{lem:completion}, independent third-party replay, SAT/DRAT certification, or Lean~4/Coq formalization remains welcome.
 \end{itemize}
 
 \paragraph{Replay Commands.}
 With Python 3.10+ and a C++17 compiler (\texttt{clang++} or \texttt{g++}), run inside the verification directory:
 \begin{lstlisting}[language=bash]
-python3.13 check.py --lower       # verify 31-block code and 310 distinct pairs
-python3.13 check.py --classify    # run both Branch A solvers and Branch B cover check
-python3.13 check.py --case 179    # replay six-point pattern 179 (106,442,862 nodes)
-python3.13 check.py --jobs 4      # full parallel replay of all 216 patterns
+python3.13 check.py --lower          # verify 31-block code and 310 distinct pairs
+python3.13 check.py --classify       # run Branch A solvers & Branch B cover check
+python3.13 check.py --case 179       # replay pattern 179 (106,442,862 nodes)
+python3.13 check.py --jobs 4         # full parallel replay of all 216 patterns
+python3.13 recheck5_all.py --jobs 8  # run recheck5 selftest, Tier 2, and Tier 1
+python3.13 export_cnf.py 176 -o case176.cnf  # export symmetry-free DIMACS CNF
 \end{lstlisting}
 Run without \texttt{-O} so Python assertions remain active.
 
+\clearpage
 \section*{Appendix: Verification Manifest (SHA-256)}
 
 \begin{table}[htbp]
@@ -420,6 +426,25 @@ File & SHA-256 Digest \\
 \texttt{six.txt} & \texttt{a49aed3ce701a442d29f6030de91a4ef5656767ec27d147e4356a7963726b4c1} \\
 \texttt{complete5.log} & \texttt{cf58db290958eccc2d125031bfb67990228ea701e72a1f8a4c78e7ef9fca50e6} \\
 \texttt{replay.log} & \texttt{b6c83569b382358712c0fc41b77fd71423e0c461f4e556db6d75c675f5ac0aff} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{SHA-256 digests of the 6 supplementary Branch B independent-verification and SAT-export files}
+\label{tab:sha256_supp}
+\scriptsize
+\begin{tabular}{ll}
+\toprule
+File & SHA-256 Digest \\
+\midrule
+\texttt{recheck5.cpp} & \texttt{b17dcbc4a5b5461a4370f61eec71cd1385c04db0da8f8aa5c8a18d17bbd8d0ef} \\
+\texttt{recheck5\_all.py} & \texttt{3cc7faa9897a65d19ad8778cdd97a4c0ead846b2a51cc13619cd7b1623b89700} \\
+\texttt{recheck5.log} & \texttt{bbeb91ebafa96f877d4e192e21c07929da8321b2febe2046fc970a71f6ab0f69} \\
+\texttt{recheck5\_nosym\_k3.log} & \texttt{d95c5c213d432ec91b924f5d9a13a3ba3a04b07fe7d87a32f942abaef974fb63} \\
+\texttt{recheck5\_selftest.log} & \texttt{ca3647318533b552a4df72b4fb3e5e53e0f692d97755e65a3e0b46732a2ea126} \\
+\texttt{export\_cnf.py} & \texttt{a76bbf022037988b950a4416548b6aa9f2a1e3e116d8e514f9072240566742f2} \\
 \bottomrule
 \end{tabular}
 \end{table}
